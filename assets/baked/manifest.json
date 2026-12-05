@@ -561,7 +561,8 @@
     "pothos.0"
   ],
   "tints": {
-    "paper_conference": "#e0ddd8",
+    "paper_conference": "#a19b91",
+    "paper_sheet": "#aca598",
     "paper_journal": "#e0ddd8",
     "paper_news": "#e6e3dc"
   },

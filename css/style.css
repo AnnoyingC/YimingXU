@@ -497,7 +497,7 @@ h2 { font-size: 14px; letter-spacing: 0.12em; color: var(--muted); font-weight: 
   background: radial-gradient(ellipse 80% 90% at 50% 50%, rgba(8, 6, 4, 0.22), rgba(4, 4, 6, 0.74));
 }
 .ppx.is-open .ppx-scrim { opacity: 1; }
-.ppx-stage { position: absolute; left: 0; right: 0; top: var(--top, 64px); bottom: var(--bottom, 64px); overflow: hidden; }
+.ppx-stage { filter: brightness(var(--paper-brightness, 78%)); position: absolute; left: 0; right: 0; top: var(--top, 64px); bottom: var(--bottom, 64px); overflow: hidden; }
 .ppx.is-zoom .ppx-stage { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(239, 230, 214, 0.28) transparent; }
 .ppx-deck { position: relative; width: 100%; height: 100%; }
 /* 拿在手里：整摞纸跟着手很轻地晃（放大阅读时不晃） */

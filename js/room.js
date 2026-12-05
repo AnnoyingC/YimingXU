@@ -189,7 +189,7 @@ export async function start(content, { nav = null, music = null, achievements = 
   // 悬停高亮打折的两件：和电脑、录像带看着一样轻（对比过 0.35 … 1 的截图）
   //   答录机：米白外壳正好在台灯底下，本来就亮，照常提亮会越过辉光的门槛，整台泛白发光、刺眼
   //   电话：黑色大件，高亮叠的那层暖色会把整台变成一块平平的灰板子，奶白的拨号盘还冒光
-  const HI_SCALE = { 'answering.0': 0.6, 'phone.0': 0.5, 'phone.1': 0.5, phone_wheel: 0.5 };
+  const HI_SCALE = { 'answering.0': 0.6, 'phone.0': 0.5, 'phone.1': 0.5, phone_wheel: 0.5, paper_conference: 0.12, paper_sheet: 0.12 };
   for (const [mat, k] of Object.entries(HI_SCALE)) for (const m of room.byMat.get(mat) || []) m.material.uniforms.hiS.value = k;
   // 旁边的转盘电话：给主人留言，发到邮箱（#messages 里 form.leave-message 的 action）；没配地址就打开 Contact
   // 电话转盘拆出来单独转：留言之前先拨几位号码（js/dial.js）
@@ -481,6 +481,7 @@ export async function start(content, { nav = null, music = null, achievements = 
   }
 
   const light = { room: 1, roomT: 1, lamp: 1, lampT: 1 };
+  let readingLight;
   const tvTint = new THREE.Color(), tvGray = new THREE.Color();
   // 电视照到屋里的光：画面的颜色往灰白里掺三成（显像管的光照在东西上没有画面本身那么艳，满屏绿字时屋里不至于一片荧光绿）
   const TV_DESAT = 0.3;
@@ -1072,6 +1073,14 @@ export async function start(content, { nav = null, music = null, achievements = 
     const s = 1 - Math.exp(-dt * 12);
     light.lamp += (light.lampT - light.lamp) * s;
     light.room += (light.roomT - light.room) * s;
+    // The reader is a DOM overlay, so it needs the room lights explicitly.
+    if (papers?.shown) {
+      const brightness = Math.round(30 + 26 * light.room + 22 * light.lamp);
+      if (brightness !== readingLight) {
+        papers.el.style.setProperty('--paper-brightness', brightness + '%');
+        readingLight = brightness;
+      }
+    }
     tv.update(t, dt, view === 'work' && !document.hidden);
     updateSub();
     // 节目带放完一遍就换下一盘：打开网站以后电视一直在放，四个项目轮流来（用户自己点了别的带子也接着往下轮）
