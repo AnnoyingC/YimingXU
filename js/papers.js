@@ -50,12 +50,14 @@ export function createPapersViewer({ docs: getDocs, top = () => 0, onClose, onTu
       <div class="ppx-docs" role="group" data-i18n-attr="aria-label:papers.docs"></div>
       <span class="ppx-count" aria-live="polite"></span>
       <button type="button" class="ppx-tool ppx-zoom">${t('papers.closer')}</button>
-      <a class="ppx-tool ppx-pdf" target="_blank" rel="noopener" hidden>PDF ↓</a>
+      <a class="ppx-tool ppx-pdf" target="_blank" rel="noopener" hidden>PDF ↗</a>
+      <a class="ppx-tool ppx-publication" target="_blank" rel="noopener" hidden>IEEE Xplore ↗</a>
       <span class="ppx-tip" data-i18n="papers.tip"></span>
     </div>`;
   const q = (s) => el.querySelector(s);
   const stage = q('.ppx-stage'), deck = q('.ppx-deck'), docsEl = q('.ppx-docs'), countEl = q('.ppx-count');
   const zoomBtn = q('.ppx-zoom'), pdfA = q('.ppx-pdf'), prevBtn = q('.ppx-arrow.prev'), nextBtn = q('.ppx-arrow.next');
+  const publicationLink = q('.ppx-publication');
   translate(el); // 按钮的 aria-label（换语言时 js/i18n.js 会把整页带 data-i18n 的都重写）
   onLang(() => { zoomBtn.textContent = t(zoom ? 'papers.back' : 'papers.closer'); });
 
@@ -367,12 +369,10 @@ export function createPapersViewer({ docs: getDocs, top = () => 0, onClose, onTu
     for (const b of docsEl.children) b.setAttribute('aria-pressed', String(Number(b.dataset.doc) === front));
     prevBtn.disabled = nextBtn.disabled = total() < 2;
     zoomBtn.textContent = t(zoom ? 'papers.back' : 'papers.closer');
-    const url = D?.publication || D?.pdf;
-    pdfA.hidden = !url;
-    if (url) {
-      pdfA.href = url;
-      pdfA.textContent = D.publication ? 'IEEE Xplore ↗' : 'PDF ↓';
-    }
+    pdfA.hidden = !D?.pdf;
+    if (D?.pdf) pdfA.href = D.pdf;
+    publicationLink.hidden = !D?.publication;
+    if (D?.publication) publicationLink.href = D.publication;
   }
   let lastSlug = null;
   const changed = () => {
