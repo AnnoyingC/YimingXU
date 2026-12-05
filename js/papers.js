@@ -133,6 +133,7 @@ export function createPapersViewer({ docs: getDocs, top = () => 0, onClose, onTu
       if (bind === 'clip') w.insertAdjacentHTML('beforeend', CLIP);
       const label = d.dataset.label || `Document ${i + 1}`;
       const D = { el: w, bind, B, leaves, n: leaves.length, page: 0, offset, label, slug: (d.dataset.slug || label).toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        publication: d.dataset.publication,
         pdf: d.dataset.pdf ? new URL(d.dataset.pdf, document.baseURI).href : '',
         stack: d.dataset.stack || '', desk: d.dataset.desk || '' };
       offset += leaves.length;
@@ -366,8 +367,12 @@ export function createPapersViewer({ docs: getDocs, top = () => 0, onClose, onTu
     for (const b of docsEl.children) b.setAttribute('aria-pressed', String(Number(b.dataset.doc) === front));
     prevBtn.disabled = nextBtn.disabled = total() < 2;
     zoomBtn.textContent = t(zoom ? 'papers.back' : 'papers.closer');
-    pdfA.hidden = !D?.pdf;
-    if (D?.pdf) pdfA.href = D.pdf;
+    const url = D?.publication || D?.pdf;
+    pdfA.hidden = !url;
+    if (url) {
+      pdfA.href = url;
+      pdfA.textContent = D.publication ? 'IEEE Xplore ↗' : 'PDF ↓';
+    }
   }
   let lastSlug = null;
   const changed = () => {

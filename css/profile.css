@@ -62,6 +62,9 @@ html:not(.is-room) .profile-disclosure summary { cursor: pointer; padding-block:
 .profile-disclosure[open] > summary { margin-bottom: 18px; }
 html:not(.is-room) #online .links { overflow-wrap: anywhere; }
 html:not(.is-room) #leave-message { scroll-margin-top: 100px; }
+.publication-citation { margin-bottom: 14px; }
+.publication-citation cite { font: 600 22px/1.35 var(--serif); }
+.publication-citation p { margin: 6px 0; color: var(--muted); }
 .paper-front { height: 100%; padding: 85px 65px; background: #fff; color: #153a45; font: 32px/1.32 Georgia, serif; }
 .paper-front h3 { margin: 62px 0 20px; font: bold 88px/1 Georgia, serif; }
 .paper-front .authors { font-size: 23px; color: #495a5a; }
