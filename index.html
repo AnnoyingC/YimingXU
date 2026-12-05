@@ -1,0 +1,937 @@
+<!doctype html>
+<html data-personal data-langs="en zh-CN" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yiming Xu</title>
+<meta name="description" content="Software Engineering undergraduate at Dalian University of Technology, working on multimodal learning, agent systems and computer vision.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/profile.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+<script type="application/json" id="room-modules">[
+  "js/content.js",
+  "js/nav.js",
+  "js/music.js",
+  "js/music-tracks.js",
+  "js/achievements.js",
+  "js/lang-picker.js",
+  "js/room.js",
+  "js/i18n.js",
+  "js/vinyl-audio.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/EffectComposer.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/UnrealBloomPass.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/OutputPass.js",
+  "js/tv.js",
+  "js/activity/board.js",
+  "js/activity/steam.js",
+  "js/pc.js",
+  "js/paint.js",
+  "js/deskcal.js",
+  "js/answering.js",
+  "js/phone.js",
+  "js/dial.js",
+  "js/baked.js",
+  "js/grade.js",
+  "js/turntable.js",
+  "js/books.js",
+  "js/photos.js",
+  "js/sleeves.js",
+  "js/window-view.js",
+  "js/papers.js",
+  "js/sfx.js",
+  "js/i18n/en.js",
+  "js/i18n/zh-CN.js",
+  "js/i18n/fr.js",
+  "js/i18n/ja.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/shaders/CopyShader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/ShaderPass.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/MaskPass.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/postprocessing/Pass.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/shaders/LuminosityHighPassShader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/shaders/OutputShader.js",
+  "js/tapes/index.js",
+  "js/tapes/util.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/geometries/RoundedBoxGeometry.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/SVGLoader.js",
+  "js/activity/calendar.js",
+  "js/screensaver.js",
+  "js/pc-pixel.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/GLTFLoader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/loaders/DRACOLoader.js",
+  "js/sfx-synth.js",
+  "js/tapes/bars.js",
+  "js/tapes/synth.js",
+  "js/tapes/bounce.js",
+  "js/tapes/rain.js",
+  "js/tapes/show.js",
+  "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/utils/BufferGeometryUtils.js",
+  "js/tapes/anims.js"
+]</script>
+<script>
+// 先决定用 3D 房间还是静态版（js/main.js 照着走），越早越好：3D 的话进度画面第一时间出来，大文件也马上开始下（js/boot.js）。
+// 和 felixrieseberg.com 的思路一样：没有 WebGL2、或者 GPU 是软件渲染（SwiftShader 等）时，3D 会卡死机器，给静态版。
+// 手机也先给静态版：房间是给大屏幕、鼠标做的，手机上还要先走流量下十几 MB。静态版上方有"仍然打开 3D"的链接。
+// ?room=1 强制 3D（记住，下次直接进 3D），?plain=1 强制静态版（忘掉）。
+(() => {
+  const html = document.documentElement, q = new URLSearchParams(location.search);
+  html.classList.add('js');
+  // 界面语言（js/i18n.js）：?lang= > 上次选的 > 浏览器的首选语言 > 下面 <html lang> 原本写的。网站主人写的语言留在 data-lang-default；
+  // <html data-langs="en zh-CN"> 可以只开放其中几种。不是英文时先把界面上的字藏一下，等 js/i18n.js 换好字再露出来（不闪英文）
+  try {
+    const offered = (html.dataset.langs || 'en zh-CN fr ja').split(/\s+/).filter(Boolean);
+    const fit = (tag) => { const s = String(tag || '').toLowerCase(); return s ? offered.find((c) => c.toLowerCase() === s) || offered.find((c) => c.split('-')[0].toLowerCase() === s.split('-')[0]) : undefined; };
+    let saved = null;
+    try { saved = localStorage.getItem('scenecv.lang'); } catch { /* 隐私模式 */ }
+    html.dataset.langDefault = html.lang || 'en';
+    const lang = fit(q.get('lang')) || fit(saved) || (navigator.languages || [navigator.language]).map(fit).find(Boolean) || fit(html.lang) || offered[0];
+    if (fit(q.get('lang'))) try { localStorage.setItem('scenecv.lang', lang); } catch { /* 不记 */ }
+    html.lang = lang;
+    if (!/^en\b/i.test(lang)) {
+      html.classList.add('i18n-wait');
+      setTimeout(() => html.classList.remove('i18n-wait'), 4000); // 万一 js/i18n.js 没加载上：别一直藏着
+    }
+  } catch { /* 出错就按原来的 <html lang> */ }
+  let gl = null, soft = false;
+  try { gl = document.createElement('canvas').getContext('webgl2'); } catch { /* 没有 WebGL */ }
+  if (gl) {
+    try {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+      soft = /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i.test(name)
+        || !document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    } catch { /* 拿不到显卡信息就当作正常 */ }
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  // 手机 = 手指操作、屏幕短边不到 600px（iPad 这种大屏照样进 3D）
+  const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  let chose = false;
+  try {
+    if (q.has('room')) localStorage.setItem('scene-cv:room', '1');
+    else if (q.has('plain')) localStorage.removeItem('scene-cv:room');
+    chose = localStorage.getItem('scene-cv:room') === '1';
+  } catch { /* 隐私模式之类：不记 */ }
+  const room = q.has('room') || (chose && !q.has('plain'));
+  const why = soft ? 'gpu' : phone ? 'phone' : ''; // 为什么先给静态版（静态版上方那句话按这个换）
+  const mode = (q.has('plain') && !room) || !gl ? 'plain' : why && !room ? 'soft' : 'room';
+  html.dataset.mode = mode;
+  if (mode === 'soft') html.dataset.why = why;
+  if (mode !== 'room') return;
+  html.classList.add('is-room');
+  // 房间的 JS 一次性全告诉浏览器，一起下
+  for (const href of JSON.parse(document.getElementById('room-modules').textContent)) {
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = href;
+    document.head.append(link);
+  }
+})();
+</script>
+<script type="module" src="js/boot.js"></script>
+</head>
+<body>
+
+<main id="content">
+  <header class="hero">
+    <div class="profile-intro">
+      <h1 data-name>Yiming Xu</h1>
+      <p class="tagline" lang="en" data-l10n="tagline">I study software engineering at Dalian University of Technology. My research spans underwater vision, video generation and agents that control physical devices.</p>
+      <p class="tagline" lang="zh-CN" data-l10n="tagline" hidden>我在大连理工大学读软件工程，研究水下视觉、视频生成，以及能操控真实设备的智能体。</p>
+      <div class="profile-links"><a href="#work" lang="en" data-l10n="work-link">Selected work ↓</a><a href="#work" lang="zh-CN" data-l10n="work-link" hidden>研究与实习 ↓</a>
+      <a href="#online" lang="en" data-l10n="contact-link">Contact</a><a href="#online" lang="zh-CN" data-l10n="contact-link" hidden>联系我</a></div>
+    </div>
+    <a class="room-preview" href="?room=1">
+      <img src="assets/baked/first.webp" width="1280" height="640" alt="">
+      <span lang="en" data-l10n="room-link">Explore my desk in 3D ↗</span><span lang="zh-CN" data-l10n="room-link" hidden>走进我的 3D 书房 ↗</span>
+    </a>
+  </header>
+
+  <section id="about" data-nav="About">
+    <h2>About</h2>
+    <p>I've been studying Software Engineering at Dalian University of Technology since 2023. I work on multimodal learning, agent systems and computer vision.</p>
+    <p>My path so far: I started in 3D vision, enhancing and reconstructing underwater scenes (ICRA 2026); moved to multi-agent image-to-video generation; and lately I've been getting small models to drive real devices and finish tasks with tools.</p>
+    <p>Outside research I was President of the Student Union of the School of Software and of the Sunshine Mental Health Association.</p>
+    <div class="pc-menu" lang="zh-CN" data-label="中文" data-l10n="pc-menu">
+      <article data-cmd="WHOAMI" data-scene="assets/pc-scenes/nobel.png?v=3" data-scene-label="ME">
+        <h3>自我介绍</h3>
+        <p>我在大连理工大学读软件工程（2023 级），研究方向是多模态、智能体系统和计算机视觉。</p>
+        <p>这几年的路线大致是：从三维视觉起步，做水下场景的视觉增强与三维重建（ICRA 2026）；然后做多智能体协作的图生视频；最近在让小模型驱动真实设备、调用工具把任务做完。</p>
+        <p>课外做过软件学院学生会主席，也做过阳光心理与健康协会会长。</p>
+      </article>
+      <article data-cmd="NOW" data-updated="2026.12" data-scene="assets/pc-scenes/now.png" data-scene-label="NOW">
+        <h3>最近</h3>
+        <p>最近一段是在清闲智能（Libernovo）做大模型实习（2026.10 – 2026.11）：在小模型、短上下文的限制下，让 Agent 驱动双机械臂、智能桌和智能椅，把真机执行的轨迹和失败归因变成训练数据。</p>
+        <p>AdapI2V（图生视频的自适应多智能体迭代优化）目前在审稿中。</p>
+      </article>
+      <article data-cmd="TIMELINE" data-scene="assets/pc-scenes/path.png" data-scene-label="PATH">
+        <h3>一路走来</h3>
+        <ol>
+          <li data-when="2026.10" data-tape="Libernovo"><b>清闲智能 Libernovo · 大模型实习</b>
+            <p>具身智能体：在小模型和短上下文的限制下，调用工具控制双机械臂、智能桌和智能椅。执行失败会做归因，轨迹和结论写成训练样本，累计 6,804 条，再用 SFT、DPO 和 RL 训练。任务执行正确率从 18.6% 提到 78.4%。</p></li>
+          <li data-when="2026 夏" data-tape="AdapI2V"><b>AdapI2V：图生视频的多智能体迭代优化</b>
+            <p>香港中文大学（深圳）卓越本科生夏令营。规划、验证、修复三个 Agent 协作，把复杂指令拆成动作事件图分段生成。论文目前在审稿中。</p></li>
+          <li data-when="2026" data-tape="GS-UVCE"><b>GS-UVCE：水下视觉增强与三维重建</b>
+            <p>基于 3D Gaussian Splatting，联合建模水介质、视角相关光照和场景深度，无监督地增强水下画面并重建三维场景。被 IEEE ICRA 2026 录用。</p></li>
+          <li data-when="2026.01" data-tape="Meituan"><b>美团 · 财税技术研发实习</b>
+            <p>做税务领域的 RAG 智能体，检索准确率 85% 以上；整理了一万多份税务和法规文档，也参与了 MCP + Skills 的 SOP 自动化。</p></li>
+          <li data-when="2025–26"><b>仿真驱动的多模态数据采集平台</b>
+            <p>国家级大学生创新创业训练计划项目。用 CARLA、Gazebo 和 ROS2 搭多传感器采集平台，写了 ROS2 Bag 解析、格式转换和质量检查的工具，形成软件著作权 1 项。</p></li>
+          <li data-when="2025"><b>美赛 Meritorious Winner</b>
+            <p>美国大学生数学建模竞赛（MCM/ICM）Meritorious Winner；同年拿到中国大学生数字媒体科技作品及创意竞赛国家级三等奖、亚太数模二等奖。</p></li>
+          <li data-when="2024"><b>第一次打数学建模</b>
+            <p>亚太地区大学生数学建模竞赛三等奖，“CSEE 杯”全国大学生电工数学建模竞赛二等奖。</p></li>
+          <li data-when="2023.09"><b>进入大连理工大学 · 软件工程</b>
+            <p>本科在读，GPA 85.8，专业排名 20/120。</p></li>
+        </ol>
+      </article>
+      <article data-cmd="GOAL" data-scene="assets/pc-scenes/nobel.png?v=3" data-scene-label="ME">
+        <h3>我的目标</h3>
+        <p>我希望人工智能能够进入日常生活，与物理世界交互，并把要解决的实际问题放在自动化上，尤其是医学自动化。</p>
+        <p>如果条件允许，我还希望进一步研究智能本身是什么。这一问题并不限于人工智能，也包括神经科学所研究的生物智能，以及更广义的计算智能。</p>
+      </article>
+      <article data-cmd="ASK" data-scene="assets/pc-scenes/nobel.png?v=3" data-scene-label="ME">
+        <h3>问我</h3>
+        <ol>
+          <li><b>你在 GS-UVCE 里具体负责什么？</b>
+            <p>参与了 Light-MLP 和增强目标的设计：把视角相关的光照建模成射线方向的函数，再用动态 Gamma 校正增强物体颜色。也参与了曝光、后向散射和深度约束这几项损失函数，并围绕 Light-MLP、Medium-MLP 和深度正则化设计、分析了 9 组消融实验。</p></li>
+          <li><b>小模型做具身智能体，难在哪？</b>
+            <p>能力和上下文都有限，任务一长、设备一多，就容易在工具调用上出错。我的做法是把任务拆解、工具编排和真机执行串成一条流水线，用真机执行的反馈去改实验和数据，再结合 SFT、DPO 和 RL 去训。</p></li>
+          <li><b>怎么联系你？</b>
+            <p>联系方式在桌上的记事本里；也可以拿起桌上的电话，给我留言。</p></li>
+        </ol>
+      </article>
+    </div>
+    <div class="pc-menu" lang="en" data-label="EN" data-l10n="pc-menu">
+      <article data-cmd="WHOAMI" data-scene="assets/pc-scenes/nobel.png?v=3" data-scene-label="ME">
+        <h3>Who I am</h3>
+        <p>I've been studying Software Engineering at Dalian University of Technology since 2023. I work on multimodal learning, agent systems and computer vision.</p>
+        <p>My path so far: I started in 3D vision, enhancing and reconstructing underwater scenes (ICRA 2026); moved to multi-agent image-to-video generation; and lately I've been getting small models to drive real devices and finish tasks with tools.</p>
+        <p>Outside research I was President of the Student Union of the School of Software and of the Sunshine Mental Health Association.</p>
+      </article>
+      <article data-cmd="NOW" data-updated="2026.12" data-scene="assets/pc-scenes/now.png" data-scene-label="NOW">
+        <h3>What I'm up to</h3>
+        <p>Most recently I interned at Libernovo on large models (2026.10 – 2026.11): under tight limits on model size and context, getting an agent to drive dual robotic arms, a smart desk and a smart chair, and turning real-device traces and failure analysis into training data.</p>
+        <p>AdapI2V (adaptive multi-agent optimization for image-to-video) is currently under review.</p>
+      </article>
+      <article data-cmd="TIMELINE" data-scene="assets/pc-scenes/path.png" data-scene-label="PATH">
+        <h3>How I got here</h3>
+        <ol>
+          <li data-when="2026.10" data-tape="Libernovo"><b>Libernovo · Large Language Model intern</b>
+            <p>Embodied agents under tight limits on model size and context: small models calling tools to control dual robotic arms, a smart desk and a smart chair. Each failed run was analyzed, and the trace plus that analysis became a training example — 6,804 in all — used for SFT, DPO and RL. Task accuracy went from 18.6% to 78.4%.</p></li>
+          <li data-when="2026 summer" data-tape="AdapI2V"><b>AdapI2V: multi-agent image-to-video</b>
+            <p>CUHK-Shenzhen Excellent Undergraduate Summer Camp. Planning, verification and repair agents split complex instructions into an action-event graph and generate it segment by segment. The paper is currently under review.</p></li>
+          <li data-when="2026" data-tape="GS-UVCE"><b>GS-UVCE: underwater enhancement and 3D reconstruction</b>
+            <p>A 3D Gaussian Splatting framework that jointly models the water medium, view-dependent lighting and depth to enhance underwater images and reconstruct the scene without supervision. Accepted at IEEE ICRA 2026.</p></li>
+          <li data-when="2026.01" data-tape="Meituan"><b>Meituan · Tax and Finance R&amp;D intern</b>
+            <p>Built a tax-domain RAG agent with 85%+ retrieval accuracy, processed 10,000+ tax and regulatory documents, and worked on MCP + Skills SOP automation.</p></li>
+          <li data-when="2025–26"><b>Simulation-driven multimodal data platform</b>
+            <p>National innovation training project. Built a multi-sensor collection platform on CARLA, Gazebo and ROS2, plus tools for ROS2 Bag parsing, format conversion and quality checks — registered as a software copyright.</p></li>
+          <li data-when="2025"><b>MCM/ICM Meritorious Winner</b>
+            <p>Meritorious Winner in the Mathematical Contest in Modeling; the same year, National Third Prize in the China Collegiate Digital Media Technology Competition and Second Prize in the Asia-Pacific contest.</p></li>
+          <li data-when="2024"><b>First math modeling contests</b>
+            <p>Third Prize, Asia-Pacific Mathematical Contest in Modeling; Second Prize, “CSEE Cup” National Electrical Engineering Math Modeling Competition.</p></li>
+          <li data-when="2023.09"><b>Dalian University of Technology · Software Engineering</b>
+            <p>Undergraduate, GPA 85.8, ranked 20/120.</p></li>
+        </ol>
+      </article>
+      <article data-cmd="GOAL" data-scene="assets/pc-scenes/nobel.png?v=3" data-scene-label="ME">
+        <h3>My aim</h3>
+        <p>I want artificial intelligence to enter everyday life and to interact with the physical world, with the practical problems placed in automation, and in medical automation in particular.</p>
+        <p>If circumstances allow, I also want to study what intelligence itself is. That question is not limited to artificial intelligence. It includes the biological intelligence studied in neuroscience, and computational intelligence more broadly.</p>
+      </article>
+      <article data-cmd="ASK" data-scene="assets/pc-scenes/nobel.png?v=3" data-scene-label="ME">
+        <h3>Ask me</h3>
+        <ol>
+          <li><b>What exactly did you do on GS-UVCE?</b>
+            <p>I worked on the Light-MLP and the enhancement objective: modeling view-dependent lighting as a function of ray direction, and using dynamic Gamma correction to bring out object colors. I also worked on the exposure, backscatter and depth losses, and designed and analyzed 9 ablations on the Light-MLP, Medium-MLP and depth regularization.</p></li>
+          <li><b>What makes embodied agents hard for small models?</b>
+            <p>Limited capability and short context: with longer tasks and more devices, tool calls go wrong. I chained task decomposition, tool orchestration and real-device execution into one pipeline, used execution feedback to fix experiments and data, and trained with SFT, DPO and RL.</p></li>
+          <li><b>How can I reach you?</b>
+            <p>Contact details are on the notepad on the desk, or pick up the desk phone and leave me a message.</p></li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <section id="papers" data-nav="Papers">
+    <h2>Papers</h2>
+    <div class="pp-docs">
+      <article class="pp-doc" data-label="GS-UVCE" data-slug="gs-uvce" data-stack="conference" data-desk="assets/papers/gs-uvce-3.webp" data-bind="staple" data-tabs="3:y:Fig. 2|5:b:Tab. I|8:p:Refs">
+  <div class="pp-frame"><div class="pp-page"><div class="paper-front" lang="en">
+    <p>IEEE ICRA 2026</p><h3>GS-UVCE</h3>
+    <p>Underwater visual enhancement and 3D reconstruction</p>
+    <p class="authors">Xiang Li · Chi Li · Yiming Xu · Yan Zhuang</p>
+    <img src="assets/tapes/gs-uvce/consist-ours-v1.jpg" alt="Underwater scene reconstructed with GS-UVCE">
+  </div></div></div>
+  <div class="pp-frame"><div class="pp-page"><img style="display:block;width:100%;height:100%" src="assets/papers/gs-uvce-2.webp" width="794" height="1123" decoding="async" alt="GS-UVCE, page 2: contributions, related work and methodology"></div></div>
+  <div class="pp-frame"><div class="pp-page"><img style="display:block;width:100%;height:100%" src="assets/papers/gs-uvce-3.webp" width="794" height="1123" decoding="async" alt="GS-UVCE, page 3: Fig. 2 and Fig. 3, the method"></div></div>
+  <div class="pp-frame"><div class="pp-page"><img style="display:block;width:100%;height:100%" src="assets/papers/gs-uvce-4.webp" width="794" height="1123" decoding="async" alt="GS-UVCE, page 4: method, continued"></div></div>
+  <div class="pp-frame"><div class="pp-page"><img style="display:block;width:100%;height:100%" src="assets/papers/gs-uvce-5.webp" width="794" height="1123" decoding="async" alt="GS-UVCE, page 5: experiments and Table I"></div></div>
+  <div class="pp-frame"><div class="pp-page"><img style="display:block;width:100%;height:100%" src="assets/papers/gs-uvce-6.webp" width="794" height="1123" decoding="async" alt="GS-UVCE, page 6: Fig. 4 and Fig. 5, qualitative results"></div></div>
+  <div class="pp-frame"><div class="pp-page"><img style="display:block;width:100%;height:100%" src="assets/papers/gs-uvce-7.webp" width="794" height="1123" decoding="async" alt="GS-UVCE, page 7: Fig. 6, Tables II and III, conclusions"></div></div>
+  <div class="pp-frame"><div class="pp-page"><img style="display:block;width:100%;height:100%" src="assets/papers/gs-uvce-8.webp" width="794" height="1123" decoding="async" alt="GS-UVCE, page 8: references"></div></div>
+</article>
+    </div>
+  </section>
+
+  <section id="work" data-nav="Work">
+    <h2>Work</h2>
+    <ol class="tapes">
+      <li data-tape="show" data-show="assets/tapes/meituan/show.json" data-color="#f2c230">
+        <a>Meituan</a> <span class="years">2026.01–2026.03</span>
+        <p data-l10n="desc">Tax &amp; Finance R&amp;D Intern. Built a tax-domain RAG agent over 10,000+ regulatory documents and tool-calling SOP automation.</p>
+        <p data-l10n="desc" lang="zh-CN">财税技术研发实习。在一万多份税务和法规文档上做 RAG 智能体，以及调用工具的 SOP 自动化。</p>
+      </li>
+      <li data-tape="show" data-show="assets/tapes/libernovo/show.json" data-color="#d9576b">
+        <a>Libernovo</a> <span class="years">2026.10–2026.11</span>
+        <p data-l10n="desc">LLM Intern. Embodied agents for robotic arms and smart furniture; task success from 18.6% to 78.4% with SFT, DPO and RL.</p>
+        <p data-l10n="desc" lang="zh-CN">大模型实习。让小模型驱动机械臂和智能家具的具身智能体；用 SFT、DPO 和 RL 把任务成功率从 18.6% 提到 78.4%。</p>
+      </li>
+      <li data-tape="show" data-show="assets/tapes/gs-uvce/show.json" data-color="#3f8fd0">
+        <a>GS-UVCE</a> <span class="years">2026</span>
+        <p data-l10n="desc">IEEE ICRA 2026. Gaussian Splatting that models water, light and depth to restore underwater scenes: +9.6–12.9 dB PSNR at 190 FPS.</p>
+        <p data-l10n="desc" lang="zh-CN">IEEE ICRA 2026。用 Gaussian Splatting 同时建模水、光照和深度，还原水下场景：PSNR 提高 9.6–12.9 dB，190 FPS。</p>
+      </li>
+      <li data-tape="show" data-show="assets/tapes/adapi2v/show.json" data-color="#59b27a">
+        <a>AdapI2V</a> <span class="years">2026</span>
+        <p data-l10n="desc">CUHK-Shenzhen summer camp. The paper is currently under review. Planning, verification and repair agents keep multi-action image-to-video in order.</p>
+        <p data-l10n="desc" lang="zh-CN">港中深夏令营的项目，论文目前在审稿中。规划、验证、修复三个 Agent 协作，让一条指令里的几个动作按顺序生成对。</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="shelf" data-nav="Books">
+    <h2>Books</h2>
+    <ul class="books">
+      <li data-size="150x220x55" data-kind="soft" data-color="#b09b5d" data-style="modern" data-publisher="Yunnan People’s Publishing House" data-marks="194" data-progress="24" data-cover="en-luo-xiang-on-criminal-law.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=12e32aa0721d0c3b12e4e6d">Luo Xiang on Criminal Law</a> <span class="by" data-spine="Luo Xiang">Luo Xiang</span>
+  <blockquote class="key">What criminal law exists to restrain is not the criminal, but the state.</blockquote>
+  <blockquote>All knowledge must submit to a measure of doubt, to free itself from dogmatism and arrogance.</blockquote>
+  <blockquote>Morality does not teach us how to make ourselves happy, but how to make ourselves worthy of happiness.</blockquote>
+  <blockquote>The power to punish and to kill is a violence the state keeps for itself alone.</blockquote>
+  <blockquote>A social contract, made by each person freely giving up some of the natural rights that were theirs.</blockquote>
+  <blockquote>Criminal law is a law of last resort: no act can be a crime without first being unlawful.</blockquote>
+  <blockquote>One view holds that the purpose of criminal law is chiefly to uphold a certain ethical order. This is the theory of norm violation: a crime breaks an ethical norm, the act is wrong in itself, and so it must be punished. The opposing view holds that a crime is an attack on interests the law exists to protect, and that punishing it serves only to protect a legal interest in the sense of outcomes. This is the theory of harm to legal interests.</blockquote>
+  <blockquote>The legal interest harmed by counterfeiting is the public credit of money: the confidence money gives people in trade, as the universal equivalent. If fake notes flood the market, people dare not use money, and their faith in it is shaken. But a forgery that cannot shake that public credit cannot count as counterfeit money in the criminal-law sense.</blockquote>
+  <blockquote>Second, when it comes to ruling an act out as a crime, the demands of ethics must be weighed. An act that harms a legal interest is not necessarily a crime unless ethics condemns it. There is no need to invoke the power to punish against conduct that ethics tolerates or even encourages. This is the second limit on the power to punish.</blockquote>
+  <blockquote>Ethics, of course, cannot be the direct ground for making something a crime. Criminal law asks only the minimum of morality of us, and must not be used to champion moral perfectionism; otherwise well-meant wishes tend to lead humanity into a hell on earth. Positive moralism, which puts morality in place of law, is something criminal law must reject. Yet criminal law must not contradict morality either: there is no need to punish what ethics tolerates and encourages. Ethics can be a ground for ruling out a crime, and negative moralism, which uses morality to soften the rigidity of law, is reasonable.</blockquote>
+  <blockquote>Our criminal law in fact takes a middle position, using both the harm-to-legal-interests theory and the norm-violation theory to justify itself: legal interests are the basis for making an act a crime, and ethics is the ground for excluding it.</blockquote>
+  <blockquote>Justice of the act and justice of the outcome have been argued over for thousands of years. Plato tried to reconcile the two. For him, justice meant that an act is right in itself and usually brings good results. Why be honest? Because honesty is right in itself, and it brings good results. Of course, Plato stretched those good results out into eternity: even if you cannot see the good result now, you will surely see it in eternity. But many people today no longer believe in eternity, so the justice of the act and the justice of the outcome stay forever at odds.</blockquote>
+  <blockquote>Criminal law defines crimes and punishments. Punishment is the penalty for crime, and criminal law is the restraint on punishment.</blockquote>
+  <blockquote>Under the current Criminal Law, the longest limitation period for prosecution is 20 years; only crimes that may carry the death penalty or life imprisonment can be referred to the Supreme People’s Procuratorate for approval to prosecute beyond it.</blockquote>
+  <blockquote>A crime only fouls the stream; an unjust judgment fouls the spring itself. Under the rule of law, criminal law is no longer a knife in the hands of power but a double-edged sword: one edge turned against crime, the other against the power of the state.</blockquote>
+  <blockquote>It is not only the ground of punishability but also its limit, and so it shows a paradox: criminal law must protect the state against the criminal, and also protect the criminal against the state; it must protect citizens not only against the criminal but against the prosecutor too. It becomes the citizens’ Magna Carta against judicial tyranny and error.</blockquote>
+  <blockquote>No crime without a law, no punishment without a law: this is the most important principle of criminal law in a state under the rule of law.</blockquote>
+  <blockquote>The essence of the principle of legality is to limit the state’s power to punish; one of its main theoretical sources is the separation of powers.</blockquote>
+  <blockquote>The severity of a punishment should fit the crime committed and the criminal responsibility borne. This is the principle of proportionality: heavy punishment for grave crimes, light punishment for minor ones, none for the innocent.</blockquote>
+  <blockquote>To the traditional classical school, people commit crimes out of free will. Everyone has the same free will, so punishment need not consider the individual, only the outward act common to all. The sociological school turned this on its head: people commit crimes not by free choice at all, but very often because of their surroundings, their upbringing, even their genes.</blockquote>
+  <blockquote>Proportionality has two sides: objective proportion and subjective proportion.</blockquote>
+  <blockquote>Objective proportion: on the objective side, punishment should fit the social harm of the crime. The greater the harm, the heavier the punishment; so the graver the result and the larger the sum involved, the heavier the punishment should be.</blockquote>
+  <blockquote>Subjective proportion: on the subjective side, punishment should fit how dangerous the offender is. The more dangerous the offender, the heavier the punishment should be.</blockquote>
+  <blockquote>Equality divides into distributive justice and corrective justice. The first means distributing wealth, office and honour by each person’s merit and worth: like things to like people, different things to different people. The second means rebuilding or restoring, by the rule of equality, what was broken when distributive justice was violated. If someone harms another’s interests or property, corrective justice requires the wrongdoer to give back what belongs to the victim.</blockquote>
+  <blockquote>Don’t throw a stone at a rat beside a vase: "If one hesitates to throw at a rat for fear of breaking the vessel beside it, how much more for a noble minister close to the ruler?"</blockquote></li>
+      <li data-size="148x210x24" data-kind="hard" data-color="#f4f4f3" data-style="modern" data-publisher="China Legal Publishing House" data-marks="74" data-read="Nov 2024" data-cover="en-the-circle-of-justice.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=739322a07269560473951d3">The Circle of Justice</a> <span class="by" data-spine="Luo Xiang">Luo Xiang</span>
+  <blockquote class="key">It is so often good intentions that have led humanity into hell on earth.</blockquote>
+  <blockquote>The heart of the rule of law is to bind power with public rules, so that people can form reasonable expectations and be free from the fear of not knowing.</blockquote>
+  <blockquote>When life lacks an ultimate object of reverence, a person inevitably puts himself at the centre of his own life and falls into an unstoppable self-love.</blockquote>
+  <blockquote>Punishing by outcome alone, without regard to fault, is a mark of an immature rule of law.</blockquote>
+  <blockquote>All things work together: anyone can be at once a means for others and an end in himself. If people were only means, that would lead to naked totalitarianism; if they were only ends, to an unbridled individualism.</blockquote>
+  <blockquote>So we cannot call it immoral simply because one person makes use of another. The question is whether the use has turned into exploitation.</blockquote>
+  <blockquote>Judged by its consequences, if taking advantage of someone’s misfortune or human weakness conveys no positive moral value at all, it is immoral exploitation.</blockquote>
+  <blockquote>That is why scholars distinguish this-worldly utilitarianism from eternal utilitarianism: the difference lies in whether gains and losses are reckoned by the experience of this life or by "a happiness beyond experience, an eternal one." As Pascal said: "All our actions and thoughts must take such different courses, according as there are or are not eternal joys to hope for, that it is impossible to take one step with sense and judgment, unless we regulate our course by our view of this point which ought to be our ultimate end."</blockquote>
+  <blockquote>It seems only a utilitarianism with eternity in view can free us from choosing by immediate gain and loss; then moralism and utilitarianism can merge. The more we pursue virtue, the more our dignity shows and the greater our joy. Only then can courage have firm ground to stand on.</blockquote>
+  <blockquote>As long as criminal law is treated as a tool, abuse of power is inevitable, and rule by men can flourish under the banner of the rule of law. Once anything becomes a tool, it must serve its user: when it serves the user’s ends it is showered with praise, and when it gets in the way it is tossed aside like a worn-out shoe. Whatever kind of tool law is defined as, it cannot escape being cut and trimmed at will. Legal instrumentalism is the inevitable expression of a belief that power is supremely good. Convinced that power cannot be wrong, those who hold it find it hard to accept restraint with a humble heart, and law naturally becomes merely their tool for carrying out policy.</blockquote>
+  <blockquote>Traditional criminal law theory holds to free will: people commit crimes freely, as the result of their own choices, so the offender must bear moral responsibility. Punishment is not only for punishing the crime; it should also deter, keeping others from taking the same road.</blockquote>
+  <blockquote>Anyone familiar with China’s justice system knows that once a court acquits, the police and the procuratorate face state compensation, and even the individual officers and prosecutors may be held accountable for a "wrongful case." There are also written and unwritten performance rules inside the justice system that grade case-clearance rates, arrest-approval rates, acquittal rates and withdrawal rates. Procuratorates often treat the acquittal rate as a hard measure of case quality, and when an acquittal happens, those responsible suffer for it. At times the rights of the accused become tied, as they never should be, to the performance reviews of the justice organs.</blockquote>
+  <blockquote>But the one person you cannot thank is yourself. If you believe your own talent and wisdom brought you success, you are bound to be unhappy. In success you will look down on everything, arrogant and conceited, and destroy yourself in your pride; in failure you will pity yourself, rage and envy, and may even take your own life.</blockquote>
+  <blockquote>But he loved humanity, not particular people. Abstract humanity is only a perfect concept, and it is always lovable; loving a concept takes only the mind, but loving a particular person takes real feeling. Every particular person is imperfect and has something contemptible in them. The more a person falls in love with abstract humanity, the more he loathes real, particular people.</blockquote>
+  <blockquote>Everyone carries in their heart a model of the "ideal person" — in Plato’s terms, the "universal" of man. This ideal person has many virtues: nobility, courage, gratitude.</blockquote>
+  <blockquote>"My father is an official, and all of Qi calls him honest and fair. Now he has broken the law and must be mutilated. I grieve that the dead cannot live again, and that what is cut off cannot be joined again; even if he wished to mend his ways and start anew, there would be no road for him. I ask to give myself as a government slave to redeem my father’s punishment, so that he may change his ways and begin again."</blockquote>
+  <blockquote>The God of Genesis lets Abraham see that fairness and justice in the earthly world mean finding the right point of balance, and the system of legal defence is no exception.</blockquote>
+  <blockquote>Protagoras, a leading Sophist, even declared that "man is the measure of all things."</blockquote>
+  <blockquote>The humanist tradition leads the defence system to exalt human rights too far, forgetting that rights must have some limits.</blockquote>
+  <blockquote>Unlike the humanist tradition of ancient Greece, the other source of Western culture — the Hebrew-Christian faith — is God-centred. Monotheism affirms that absolute truth objectively exists: the Word of God is truth, as it is written, "In the beginning was the Word, and the Word was with God, and the Word was God." So the defence system must accept the restraint of absolute truth, and defence must be carried out within the rules. In this view a defence lawyer is bound in his work: the ninth commandment, "Thou shalt not bear false witness against thy neighbour," is his iron law. Human rights, too, must have limits. As Abraham learned when he pleaded for the sinful city, protecting human rights cannot come at the cost of giving up on punishing crime altogether.</blockquote>
+  <blockquote>Harvard professor Alan Dershowitz said: "One test of whether a country is truly free is how it treats those who defend the guilty and the despised. In most authoritarian countries there is no independent defence bar. Indeed, one clear sign that tyranny is running unchecked is when the government begins to persecute defence lawyers."</blockquote>
+  <blockquote>Building on the conditional relation, only a condition that significantly contributed to the result can be said to stand in a criminal-law causal relation to it.</blockquote>
+  <blockquote>Only conduct that gravely offends people’s sense of justice can be said to stand in a criminal-law causal relation to the harm; causation must never be set up for the sake of prevention. Say a robber takes a hostage, and a police officer, out of malice, deliberately shoots the hostage dead. The robber’s act has something to do with the hostage’s death, but the death lies mainly with the officer. To make the robber answer for the death in order to warn future robbers and prevent kidnappings would plainly be unfair.</blockquote>
+  <blockquote>If, in our experience and feeling, one act on its own brought about the result, the result should be attributed to that act and not traced back to earlier conditions. This is the so-called prohibition of regress.</blockquote>
+  <blockquote>If the earlier act was highly likely to bring about an intervening factor, and that factor caused the final result, then the earlier act stands in a criminal-law causal relation to the result.</blockquote></li>
+      <li data-size="165x235x34" data-kind="soft" data-color="#302a23" data-style="literary" data-publisher="Democracy and Construction Press" data-marks="32" data-read="Jul 2026" data-cover="en-zeng-guofan-a-biography.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=66032040716ac50b660b6c7">Zeng Guofan: A Biography</a> <span class="by" data-spine="Zhang Hongjie">Zhang Hongjie</span>
+  <blockquote class="key">Slow to seize the moment, roundabout in the road he takes; his virtue not hastily formed, his work not hastily famed; through hardship and setback, long delayed, he advances at last. Gathered grain by grain, built up inch by inch, until at last it ripens — such a man is a disciple of the sages.</blockquote>
+  <blockquote>At the start of self-cultivation, what matters is ferocity; once under way, what matters more is endurance.</blockquote>
+  <blockquote>The tallest tree in the forest is the one the wind breaks; whoever flaunts his edge will be condemned by others.</blockquote>
+  <blockquote>Often you don’t need some stroke of genius. Just study carefully the mistakes everyone else has made, do the opposite, and you may well succeed.</blockquote>
+  <blockquote>Throughout his life Zeng Guofan kept a careful sense of measure with his superiors and never lost his composure. His dealings with Mu Zhang’a stayed entirely within normal bounds; he did not call on him especially often, so when Mu Zhang’a later fell, Zeng was not dragged down with him. This was one of the key principles of his life.</blockquote>
+  <blockquote>Though I stand high among the clouds, my capacity is small — fit only to fill a jar or a jug. … Neither donkey nor horse, I loathe my own shape and shadow — truly laughable.</blockquote>
+  <blockquote>"To raise my sovereign above Yao and Shun, and make the people’s ways pure again."</blockquote>
+  <blockquote>He once likened himself to a gnat carrying a mountain, a millipede racing across a river.</blockquote>
+  <blockquote>Your servant holds a post that is borrowed and hangs in the air, and lacks the adroitness to meet changing events; I fear I shall in the end ruin the larger cause.</blockquote>
+  <blockquote>In battle, Zeng’s guiding idea was to "meet motion with stillness, and turn the guest into the host."</blockquote>
+  <blockquote>A minister should be judged by the intent of his heart, not by whether a formal petition exists.</blockquote>
+  <blockquote>To let adversity stir the heart and toughen the nature, to bend in order to keep the whole, and to worry precisely when there is no rival state or outside threat — that is how the sages use their minds.</blockquote>
+  <blockquote>Past and present stretch through countless ages without end, and a human life within them is a few dozen winters and summers — a mere moment. … Events take ten thousand forms and fame has a hundred roads; what one life’s talent can achieve is no more than one grain in the great granary.</blockquote>
+  <blockquote>The talk of the crowd drifts on: no one knows where it began, nor where it will end.</blockquote>
+  <blockquote>When a daughter grows rich, her mother’s family grows fat; when the leaves flourish, the fallen ones feed the root.</blockquote>
+  <blockquote>The gate of Master Cheng is long gone; may I be born again to stand in the snow before it.</blockquote>
+  <blockquote>To learn from the past, read many books; to learn from the present, seek out many examples.</blockquote>
+  <blockquote>Diligent and frugal, used to toil and hardship, able to live in comfort and able to live in want — that is a gentleman.</blockquote></li>
+      <li data-size="145x210x32" data-kind="hard" data-color="#5f656d" data-style="literary" data-publisher="Jiangsu Phoenix Literature and Art Publishing" data-marks="31" data-read="Aug 2025" data-cover="en-notre-dame-de-paris.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=c0432af05e21e3c0472496c">Notre-Dame de Paris</a> <span class="by">Victor Hugo</span>
+  <blockquote class="key">He lowered his gaze, and contemplated for a moment, through the railing of slender columns which unites the two towers, far away, through a gauze of mists and smoke, the silent throng of the roofs of Paris, pointed, innumerable, crowded and small like the waves of a tranquil sea on a summer night.</blockquote>
+  <blockquote>The moon cast a feeble ray, which imparted to earth and heaven an ashy hue.</blockquote>
+  <blockquote>She fell face downwards upon the floor, and there was no longer any sound audible in the cell than the sob of the drop of water which made the pool palpitate amid the darkness.</blockquote>
+  <blockquote>How could one not fear that the body would turn back into a phantom, and the substance slip back into nothingness!</blockquote>
+  <blockquote>The palace place, encumbered with people, offered to the curious gazers at the windows the aspect of a sea; into which five or six streets, like so many mouths of rivers, discharged every moment fresh floods of heads. The waves of this crowd, augmented incessantly, dashed against the angles of the houses which projected here and there, like so many promontories, into the irregular basin of the place.</blockquote>
+  <blockquote>Her beautiful face followed, with singular mobility, all the caprices of her song, from the wildest inspiration to the chastest dignity. One would have pronounced her now a mad creature, now a queen.</blockquote>
+  <blockquote>The poor and flickering flames of the fire permitted Gringoire to distinguish, amid his trouble, all around the immense place, a hideous frame of ancient houses, whose wormeaten, shrivelled, stunted façades, each pierced with one or two lighted attic windows, seemed to him, in the darkness, like enormous heads of old women, ranged in a circle, monstrous and crabbed, winking as they looked on at the Witches’ Sabbath.</blockquote>
+  <blockquote>He began seriously to take himself for a personage in a fairy tale; he cast his eyes about him from time to time to time, as though to see if the chariot of fire, harnessed to two-winged chimeras, which alone could have so rapidly transported him from Tartarus to Paradise, were still there. At times, also, he fixed his eyes obstinately upon the holes in his doublet, in order to cling to reality, and not lose the ground from under his feet completely. His reason, tossed about in imaginary space, now hung only by this thread.</blockquote>
+  <blockquote>The young girl looked at him again, then she blushed as though a flame had mounted into her cheeks, and, taking her tambourine under her arm, she made her way through the astonished spectators towards the door of the house where Phœbus was calling her, with slow, tottering steps, and with the troubled look of a bird which is yielding to the fascination of a serpent.</blockquote>
+  <blockquote>Her beauty was so rare, that, at the moment when she appeared at the entrance of the apartment, it seemed as though she diffused a sort of light which was peculiar to herself. In that narrow chamber, surrounded by that sombre frame of hangings and woodwork, she was incomparably more beautiful and more radiant than on the public square. She was like a torch which has suddenly been brought from broad daylight into the dark. The noble damsels were dazzled by her in spite of themselves. Each one felt herself, in some sort, wounded in her beauty.</blockquote>
+  <blockquote>They were cruel and graceful; they searched and rummaged maliciously in her poor and silly toilet of spangles and tinsel. There was no end to their laughter, irony, and humiliation. Sarcasms rained down upon the gypsy, and haughty condescension and malevolent looks. One would have thought they were young Roman dames thrusting golden pins into the breast of a beautiful slave. One would have pronounced them elegant grayhounds, circling, with inflated nostrils, round a poor woodland fawn, whom the glance of their master forbade them to devour.</blockquote>
+  <blockquote>There he stood, grave, motionless, absorbed in one look and one thought. All Paris lay at his feet, with the thousand spires of its edifices and its circular horizon of gentle hills—with its river winding under its bridges, and its people moving to and fro through its streets,—with the clouds of its smoke,—with the mountainous chain of its roofs which presses Notre-Dame in its doubled folds.</blockquote>
+  <blockquote>Formerly, there had been peals for every occasion, long morning serenades, which lasted from prime to compline; peals from the belfry for a high mass, rich scales drawn over the smaller bells for a wedding, for a christening, and mingling in the air like a rich embroidery of all sorts of charming sounds. The old church, all vibrating and sonorous, was in a perpetual joy of bells. One was constantly conscious of the presence of a spirit of noise and caprice, who sang through all those mouths of brass. Now that spirit seemed to have departed; the cathedral seemed gloomy, and gladly remained silent.</blockquote>
+  <blockquote>Beside the pallet was a window, whose panes broken like a spider’s web upon which rain has fallen, allowed a view, through its rent meshes, of a corner of the sky, and the moon lying far away on an eiderdown bed of soft clouds.</blockquote>
+  <blockquote>Both remained silent for several minutes, crushed beneath the weight of their emotions; he maddened, she stupefied.</blockquote>
+  <blockquote>But this image had no longer the same color; it was sombre, funereal, gloomy as the black circle which long pursues the vision of the imprudent man who has gazed intently at the sun.</blockquote>
+  <blockquote>The sun had set behind the lofty Tour-de-Nesle. It was the twilight hour. The sky was white, the water of the river was white. Between these two white expanses, the left bank of the Seine, on which his eyes were fixed, projected its gloomy mass and, rendered ever thinner and thinner by perspective, it plunged into the gloom of the horizon like a black spire. It was loaded with houses, of which only the obscure outline could be distinguished, sharply brought out in shadows against the light background of the sky and the water. Here and there windows began to gleam, like the holes in a brazier.</blockquote>
+  <blockquote>My misfortune is that I still resemble a man too much. I should like to be wholly a beast like that goat.</blockquote>
+  <blockquote>He was filled with sad thoughts; at times he looked upwards into the air, like a person who is weary of waiting. Great black clouds, heavy, torn, split, hung like crape hammocks beneath the starry dome of night. One would have pronounced them spiders’ webs of the vault of heaven.</blockquote>
+  <blockquote>The human heart (Dom Claude had meditated upon these matters) can contain only a certain quantity of despair. When the sponge is saturated, the sea may pass over it without causing a single drop more to enter it.</blockquote></li>
+      <li data-size="150x220x22" data-kind="hard" data-color="#656060" data-style="modern" data-publisher="Wenhui Press" data-marks="27" data-read="Aug 2026" data-cover="en-the-ride-of-a-lifetime.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=f12326b071d88314f12ac8e">The Ride of a Lifetime</a> <span class="by">Robert Iger</span>
+  <blockquote class="key">Innovate or die — and that is truer today than ever. There is no innovation if you operate out of fear of the new.</blockquote>
+  <blockquote>Managing your own time and respecting other people’s time is one of the most important qualities a manager can have.</blockquote>
+  <blockquote>Don’t let ambition get in the way of the opportunity in front of you. If you are fixated on a future job or project, you will grow impatient with where you are now.</blockquote>
+  <blockquote>In a negotiation, respect is an asset, and its value is often underestimated.</blockquote>
+  <blockquote>I learned from the two of them that genuine decency and professional competitiveness are not mutually exclusive. Further, true integrity — knowing who you are, knowing right from wrong, and letting that guide what you do — is a kind of secret weapon.</blockquote>
+  <blockquote>They didn’t just say they valued talent over experience; they believed in putting people in roles that drew out potential the people themselves didn’t know they had. That didn’t mean experience was unimportant. In their words, they were "betting on brains": they trusted that if you put talented people in jobs where they could grow, even in fields they didn’t know, things would eventually open up.</blockquote>
+  <blockquote>What do you do in that situation? The first rule is not to fake anything. You have to be humble, and you can’t pretend to be someone you’re not or to know something you don’t. At the same time, you’re in a position of leadership, so you can’t let humility get in the way of leading. It’s a fine line, and one I preach today. You have to ask the questions you need to ask, admit without apology what you don’t understand, and do the work to learn what you need to learn as quickly as you can. Nothing undermines your confidence more than pretending to know what you don’t. Knowing yourself and not pretending to be someone else — that is where real authority and leadership come from.</blockquote>
+  <blockquote>I leaned toward staying with the company, which meant letting Joe and Disney’s general counsel, Sandy Litvack, fight it out over a contract I could live with.</blockquote>
+  <blockquote>Both of them should have known the pairing would never work, but each was blinded to some degree by his own needs, and so both fooled themselves into avoiding the hard questions. Facing problems isn’t easy, especially when you’re in the middle of them. But when you find yourself merely hoping a problem will work itself out, without being able to convince yourself how, a small alarm should go off in your head, and you should ask yourself a few clarifying questions. What problem am I trying to solve? Does this solution make sense? If I have doubts, why? Am I doing this for the right reasons, or out of some personal interest?</blockquote>
+  <blockquote>The relationship between a CEO and a successor, though, is full of contradictions. We all like to believe we’re irreplaceable. The trick is to know yourself well enough not to become attached to the idea that you’re the only person who can do the job. At its core, great leadership isn’t about being irreplaceable; it’s about helping others prepare to replace you one day — giving them the chance to make decisions with you, identifying the skills they need to develop and helping them improve. And, as I once had to, it sometimes means telling them frankly when they’re not yet ready for the next step.</blockquote>
+  <blockquote>Still, I needed him to carry out the projects I gave him. Bringing people over to your side and winning their enthusiasm is a delicate thing. Sometimes it’s worth putting their doubts on the table and answering their concerns patiently. Sometimes you simply have to let them know you’re the boss and you need it done. That’s not to say the first way is "nice" and the second isn’t — only that the second is more direct and not up for discussion. The point is to judge which one the moment calls for: sometimes a more democratic approach gets you the best results and lifts morale, and sometimes you’re sure enough that you’re willing to be the autocrat even in the face of disagreement.</blockquote>
+  <blockquote>In general, Michael’s innate pessimism did work, up to a point. Part of his drive came from fear of disaster, which often pushed his perfectionism and his success, but pessimism is not a very good tool for inspiring people. Sometimes his worries were justified and needed to be dealt with, but often he was gripped by a needless dread. Worry wasn’t Michael’s only state; his natural energy was often infectious. But in his later years, as the pressure on him grew, pessimism went from the exception to the rule, and he began to form cliques and withdraw.</blockquote>
+  <blockquote>Optimism sets off a completely different chain reaction. The people you lead need to believe you are able to focus on what matters, not acting out of defensiveness and self-preservation, especially in hard times. That doesn’t mean spreading blind confidence that everything will work itself out. It means believing in your ability, and the ability of those around you, to move toward the best outcome, and not sending the message that all is lost unless you have truly hit a major setback. The tone you set as a leader has an enormous effect on those around you. Nobody wants to follow a pessimist.</blockquote>
+  <blockquote>I guessed that if the heads of the businesses felt more involved in decision-making, it would have a positive trickle-down effect on morale. But the size and suddenness of the effect were more than I had expected.</blockquote>
+  <blockquote>Looking back on those years, I think the hard-won lessons were not just about the importance of resilience and endurance, but about the need not to be angered or made anxious by things you can’t control. Blows to your ego are often very real, but I can’t stress enough how important it is not to let them take up too much space in your head or drain too much of your energy. It’s easy to stay optimistic when everyone is praising you. It’s much harder, and much more necessary, when your sense of yourself is being so publicly challenged.</blockquote>
+  <blockquote>"A few solid positives outweigh a pile of negatives," Steve said. "So what do we do next?" This was another valuable lesson: Steve was very good at weighing every side of something and not letting the negatives bury the positives, especially when it was something he wanted. It was one of his most striking traits.</blockquote>
+  <blockquote>There’s no rulebook for meeting challenges like this, but you usually need to recognise that piling pressure on the people working on a high-stakes project does little good. Projecting your anxiety onto the team tends to backfire. The difference between conveying that you share the pressure and are in the fight with them, and conveying that you need them to deliver so your own pressure eases, is small, but it leads to completely different results.</blockquote>
+  <blockquote>Don’t invest in projects that drain the company’s resources and mine for little return.</blockquote>
+  <blockquote>As a manager, if you don’t do your job, the people around you will notice quickly, and their respect for you will vanish. You have to be fully present. Even in a meeting you would like to walk out of, you have to stay to the end. You listen to people’s problems and help them find solutions. These are what a great manager must have.</blockquote>
+  <blockquote>You need to state your priorities clearly and repeat them often. If you can’t communicate your priorities clearly, the people around you won’t know what theirs are either. That wastes time, energy and capital.</blockquote></li>
+      <li data-size="130x184x12" data-kind="soft" data-color="#d2cdcc" data-style="literary" data-publisher="China Friendship Publishing Company" data-marks="23" data-progress="46" data-cover="en-snow-country.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=679325a0813ab7b49g014cc2">Snow Country</a> <span class="by">Yasunari Kawabata</span>
+  <blockquote class="key">The train came out of the long tunnel into the snow country.</blockquote>
+  <blockquote>Her voice was so beautiful it almost hurt. High and clear, it seemed as though it ought to wake an echo in the snowy night.</blockquote>
+  <blockquote>Ah, the Milky Way! Shimamura looked up and for one sudden instant felt himself lift off and sail into it.</blockquote>
+  <blockquote>The wan sun had sunk in the west. The cold was creeping in, as though the very stars shone the more brilliantly for being cold.</blockquote>
+  <blockquote>A few scattered plank houses, perhaps railway workers’ quarters, huddled at the foot of the mountain. Before the train could reach them the darkness had swallowed the white of the snow.</blockquote>
+  <blockquote>That single, starlike eye in the glass was all the more enchanting for being all he could see. Shimamura leaned closer to the window and hastily assumed the wistful air of a traveller gazing out at dusk. He wiped the pane with his palm.</blockquote>
+  <blockquote>Twilight slipped past behind the mirror. The reflection on the glass and the landscape behind it kept shifting like two exposures in a film. The figures had nothing to do with the background. They were transparent apparitions, the background a dim stretch of country slipping away into evening. Together they made a world of signs unlike anything on earth. For one instant a light on the cold mountains shone through the girl’s face. Its beauty was beyond words. Shimamura felt it tremble through him.</blockquote>
+  <blockquote>A woman stood tall and slender, the hem of her kimono trailing across the cold black shine of the floor.</blockquote>
+  <blockquote>Perhaps the sun was about to rise. The snow flared coldly in the mirror and slowly took on a crimson tint. Against it the girl’s black hair acquired a gleam of purple, startlingly clear.</blockquote>
+  <blockquote>To the right lay vegetable beds under snow. To the left a row of persimmon trees ran along the neighbour’s wall. In front of the house there seemed to be a flower bed with a little lotus pond at its centre. Blocks of ice had been lifted out onto the bank, and red carp swam in the water. The house looked as old as the limbs of the persimmons. The boards beneath the patchy snow on the roof were rotting, and the eaves hung crooked.</blockquote>
+  <blockquote>Yoko shot Shimamura a sharp glance and crossed the earthen entryway without a word.</blockquote>
+  <blockquote>Darkness came early in the valley and with dusk came the cold. In the half-light the last sun caught the snow on the heights, suddenly bringing the distant mountains close. The shadows deepened fold by fold, tracing the height and distance of each ridge. By the time only a pale streak of light remained on the peaks, the sky above their snow was all afterglow. On the riverbank, on the ski slopes, in the shrine grounds, the dark shapes of the cedars stood out more sharply.</blockquote>
+  <blockquote>Clouds rose. Of the overlapping ridges some lay in shadow, others in sun. The light and shade shifted continually over the lonely scene. Soon the ski slope too was overcast. Below the window rods of frost clung to the fence like jelly, and the chrysanthemums above them had withered. Melting snow dripped on and on inside the downpipe.</blockquote>
+  <blockquote>Like a single rare fruit forgotten in a smoke-darkened glass case in a backcountry fruit shop.</blockquote>
+  <blockquote>When the freight train had passed it was as though a blindfold had been lifted. Across the tracks the buckwheat flowers sprang into view. On their red stalks the blossoms stood perfectly even, lovely in their stillness.</blockquote>
+  <blockquote>It astonished Shimamura that Komako had found her way so far into him. Everything about her was plain to him, yet she seemed to know nothing at all of him. She had come up against a wall of emptiness, and its echo sounded to him like snow falling flake by flake on his heart. He could hardly go on forever doing just as he pleased.</blockquote>
+  <blockquote>Komako’s hot-spring village was in snow country too, but its eaves did not meet. This town was the first place Shimamura had seen a gangi, a covered passage under joined eaves. Fascinated, he walked its length. Under the old eaves it was dark. The leaning posts were nearly rotten at the foot. He felt as though he were peering into the sombre lives of families buried in snow for generations.</blockquote>
+  <blockquote>The fire grew fiercer. Seen from above, in the silence beneath the vast starry sky, it seemed a child’s game. Yet he thought he could hear the fierce roar of the flames, a desolate, frightening sound. Shimamura held Komako close.</blockquote>
+  <blockquote>Komako ran towards the dark mountains where the Milky Way hung low. She seemed to be holding up her hem. With each swing of her arm the edge of her red underrobe showed, now more, now less. It was by the starlight on the snow that he could tell it was red.</blockquote>
+  <blockquote>Shimamura suddenly remembered the train journey years ago when he had come to this village to see Komako. A light on a cold mountainside had shone through Yoko’s face in the window. Again he felt that tremor. For an instant it seemed to light up all the years he and Komako had spent together. There too was the unbearable hurt and sorrow.</blockquote>
+</li>
+      <li data-size="170x240x42" data-kind="hard" data-color="#aeaeb0" data-style="modern" data-publisher="CITIC Press Group" data-marks="18" data-read="Apr 2026" data-cover="en-steve-jobs.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=df332000813ab7ba6g013fc6">Steve Jobs</a> <span class="by">Walter Isaacson</span>
+  <blockquote class="key">Society depends on people who can stand where the humanities and technology meet and draw on the best of both.</blockquote>
+  <blockquote>Deciding what to leave out matters as much as deciding what to do. That goes for a company as much as for a product.</blockquote>
+  <blockquote>Remembering that you are going to die is the best way I know to avoid the trap of thinking you have something to lose.</blockquote>
+  <blockquote>A great company must be able to convey its values in the very first impression it makes on a customer.</blockquote>
+  <blockquote>The first principle was empathy, the ability to put yourself in the customer’s shoes. “We will understand what our customers need better than any other company.” The second was focus. “To do the things we set out to do really well, we have to set aside every distraction and pursuit that does not matter.” Equally important was the third, impute. People form an impression of a company or a product from the signals it sends.</blockquote>
+  <blockquote>Jobs’s reality distortion field was a complicated mixture of magnetic talk, an unyielding will and an intense desire to make reality itself bend to his purposes.</blockquote>
+  <blockquote>Jobs felt that running the Mac project had taught him a hard lesson. To build a team of A players you needed a heart of stone. “As a team grows, a few B players are bound to get in. They attract other B players and even bring in C players. What I learned on the Mac team was that A players only want to work with other A players. That means you can’t let the B players creep in.”</blockquote>
+  <blockquote>He insisted on talking about Trotsky, the revolutionary whom Stalin had ordered assassinated after defeating him in a political struggle. The KGB officer assigned to watch Jobs had to caution him against going on about his admiration for Trotsky.</blockquote>
+  <blockquote>Jobs liked to give people an outside enemy to deflect internal quarrels and bring them together. Once his targets had been IBM and Microsoft. Now it was Dell.</blockquote>
+  <blockquote>A good company had to understand how to impute. Everything it did, from packaging to marketing, had to convey what it stood for and why it mattered.</blockquote>
+  <blockquote>If you aren’t busy living, you’re busy dying.</blockquote>
+  <blockquote>They hate being hemmed in by rules. The way things are has no claim on them. You can quote them or argue with them, celebrate or disparage them. The one thing you can’t do is ignore them.</blockquote>
+  <blockquote>Because the people who are crazy enough to think they can change the world are the ones who do.</blockquote>
+</li>
+      <li data-size="155x230x50" data-kind="soft" data-color="#5a1f1b" data-ink="#e8d9b0" data-style="literary" data-marks="18" data-progress="20" data-cover="en-the-prophet.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=cf1323c0811e1a41cg01706b">The Prophet: The Life of Leon Trotsky</a> <span class="by">Isaac Deutscher</span>
+  <blockquote class="key">Is a promissory note the same thing as solid gold? Is a promise of freedom freedom itself?</blockquote>
+  <blockquote>Hindsight, of course, pounces on the particular error in a forecast until that error eclipses the brilliance of the forecast as a whole.</blockquote>
+  <blockquote>Stalin said that Trotsky’s strength showed itself when the revolution gathered momentum and swept forward. His weakness stood out when the revolution suffered defeat and had to retreat.</blockquote>
+  <blockquote>They could hardly believe their eyes. In defiance of all their solemn resolutions against militarism and all their internationalist vows, Europe’s socialist leaders were calling on workers to fight for their emperors and to hate and kill the “enemy”.</blockquote>
+  <blockquote>They concluded that if civilised governments thought the pursuit of national power justified the slaughter of millions and the maiming of tens of millions, Social Democrats surely had a duty to spare no sacrifice in the struggle for a social order that would free humanity from such folly. The old order was teaching them a merciless lesson. The Gothic lacework of European civilisation had been torn to shreds and was being trampled into the mud and blood of the trenches.</blockquote>
+  <blockquote>What he rejected was precisely the “national revolutionary messianism” he foresaw, the spirit that regarded its own nation-state as the country destined to lead humanity to socialism. In later years Stalin came to embody that spirit.</blockquote>
+  <blockquote>The Russian working class of 1917 was one of history’s wonders. Small in numbers, young, inexperienced and little schooled, it possessed political ardour, generosity, idealism and a rare capacity for heroism. Its workers had a gift for dreaming of a magnificent future and a Stoic readiness to meet death on the field. Barely literate, they believed in a republic of philosophers. This was no copy of Plato’s oligarchy of the learned. In the republic they imagined, wealth and wisdom would abound enough for every citizen to be both philosopher and worker. In the depths of their misery they set out to build it.</blockquote>
+  <blockquote>That theirs alone was the party wholeheartedly committed to the Soviet constitution could only lead them to identify their policies with the constitution itself. Then the will of the party would take the place of constitutional principle, and in the end those principles would be discarded altogether. More plainly, being the party of revolution led the Bolsheviks first to identify the revolution with themselves and then to make it their party’s exclusive possession.</blockquote>
+  <blockquote>“A country’s place in the world depends as much on its latent powers as on its present technical equipment.” He had no intention of judging Germany’s economic strength by its present food stocks, at a moment when its people were going hungry. The Central Powers, he pointed out, wanted peace based on the military map instead of on agreement among peoples. This was as harmful to the German people as to the Russians. Military maps changed constantly. Peoples endured.</blockquote>
+</li>
+      <li data-size="150x220x18" data-kind="soft" data-color="#d1c4b9" data-style="literary" data-publisher="Peking University Press" data-marks="18" data-progress="18" data-cover="en-twelve-lectures-on-zeng-guofans-leadership.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=f0232960719970faf0202e2">Twelve Lectures on Zeng Guofan’s Leadership</a> <span class="by" data-spine="Gong Yuzhen">Gong Yuzhen</span>
+  <blockquote class="key">Many a good person has come up through hardship. Don’t look for the easy way. So many things go wrong in a hurry. Give yourself time.</blockquote>
+  <blockquote>Heaven has three aversions: clever tricks, overfullness and a divided heart.</blockquote>
+  <blockquote>Nobody ever won people over by standing above them on the strength of his virtues. Nobody ever failed to win them by putting those same virtues at their service.</blockquote>
+  <blockquote>Nowhere on earth is there a wholly easy position. Where in a human life is there time to spare?</blockquote>
+  <blockquote>The idle who leave everything to their subordinates fail. The arrogant and ruthless who do as they please fail. The grasping who know no restraint fail. Those who change sides and deal in deceit fail.</blockquote>
+  <blockquote>By “plain sincerity” he meant living and working without angling for an advantage, doing the real work step by step. Heaven, he thought, disliked clever tricks. “Only the utmost sincerity can overcome the utmost deceit, and the utmost plainness the utmost cunning.” Liang Qichao traced Zeng Guofan’s success to this discipline of perseverance and plain dealing: “He struggled to understand and forced himself to act. A thousand obstacles could not break him. He sought no quick results but accumulated his gains ounce by ounce, inch by inch. He received things with humility, carried them forward with diligence, rooted them in strength, held to them with constancy and guided them with sincerity. He pressed bravely on, enduring exceptional hardship. That was all. That was all.” The Republican-era scholar Xiao Yishan likewise wrote that Zeng “set no store by manoeuvre and worked only for substance”. It was the heart of his philosophy and the source of his strength throughout his life.</blockquote>
+  <blockquote>If those one or two people set their hearts on what is right, the rest follow them there. If they set their hearts on profit, the rest follow them to profit.</blockquote>
+  <blockquote>The carriage maker hopes people will be wealthy and distinguished. The coffin maker hopes they will die young. It is hardly that one is humane and the other wicked. Without people of rank, carriages do not sell. Without deaths, coffins do not sell. The maker bears people no ill will. His interest simply lies in their deaths.</blockquote>
+  <blockquote>Weight is the root of lightness, stillness the master of haste. In frivolity the root is lost. In agitation the master is lost.</blockquote>
+  <blockquote>Carry yourself with reverence and meet others with dignity. Even without a gesture or a word, there will be something in you that people hesitate to presume upon.</blockquote>
+  <blockquote>If you are careless with a frown or a smile in your dealings, others will soon take liberties.</blockquote>
+  <blockquote>A person of character is generous without negligence, principled without cutting others, discerning without quarrelling, perceptive without provocation, upright without seeking to prevail, strong without violence. Gentle and accommodating without drifting, respectful, careful and tolerant: this is the height of refinement.</blockquote>
+  <blockquote>Those fond of talking about war generally have little experience of it. Those fond of attacking others’ faults generally neglect their own improvement.</blockquote>
+  <blockquote>Take care whom you promote today and you will have little cause to dismiss people lightly tomorrow. Take care whom you grow close to and you will have little cause to cast people off.</blockquote>
+  <blockquote>As a rule, those who can humble themselves before others can lead them. Those who can bear with others can prevail over them.</blockquote>
+</li>
+      <li data-size="130x190x16" data-kind="soft" data-color="#8d2521" data-style="literary" data-publisher="Tianjin People’s Publishing House" data-marks="16" data-progress="58" data-cover="en-the-temple-of-the-golden-pavilion.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=1f132ba0721d0c391f151ce">The Temple of the Golden Pavilion</a> <span class="by">Yukio Mishima</span>
+  <blockquote class="key">Beauty had every right to demand that I give everything up. I could hardly touch eternity with my left hand and hold on to life with my right.</blockquote>
+  <blockquote>There was no wind, yet I felt that the moon in the pond had broken into a thousand pieces.</blockquote>
+  <blockquote>I had no need to account for my cruelty in a long, articulate speech. Silence was the answer most proper to cruelty.</blockquote>
+  <blockquote>Perhaps what distinguishes hell is that you can see clearly into every last corner. And all in pitch darkness!</blockquote>
+  <blockquote>Even now I have never seen another face so full of resistance. Mine was a face rejected by the world. Uiko’s rejected the entire world. Moonlight fell unsparingly on her forehead, her eyes, the wings of her nose, her cheeks. She stood perfectly still and let it wash over her. It was as if the slightest turn of her eyes or movement of her mouth would bring the world she had rejected down on her like an avalanche.</blockquote>
+  <blockquote>The only place I had ever seen a face so strange was on the stump of a tree just after the trunk had been cut away. The colour was still fresh and the surface moist. It could grow no more. Exposed to wind and sunlight it was never meant to feel, it found itself unprepared before a world that had never belonged to it.</blockquote>
+  <blockquote>Everything seemed very far away to me. The dull of feeling take no alarm until they see blood. By the time the blood flows, the tragedy is over.</blockquote>
+  <blockquote>Other birds pass through space. This golden phoenix spread its splendid wings and flew forever through time. Time beat against its wings, beat again, then flowed away. Perpetually in flight, the phoenix had only to remain motionless: eyes blazing, wings high, tail feathers lifted, golden feet planted in majesty on the roof.</blockquote>
+  <blockquote>Austere clouds towered by the mountains, heavy as those I had glimpsed from the corner of my eye while the sutras were read at my father’s pillow before his burial. They bore the pent-up sunlight and looked down on the slender building. In that fierce glare the Pavilion lost the charm of its details. Holding a cold, dark shadow within, it set its mysterious outline against the glittering world outside. Only the phoenix on top stood unafraid of the sun, its sharp claws gripping their base.</blockquote>
+  <blockquote>Kashiwagi opened his lunch in the clover on a piece of waste ground behind the building. It faced the karate and table tennis clubrooms, many of their windowpanes broken. Five or six shrivelled pines stuck out of the ground beside an empty little greenhouse. Blue paint curled off its rough frame like dried artificial flowers. Nearby were two or three tiers of stands for potted plants, a pile of rubble and a bed of hyacinths and primroses.</blockquote>
+  <blockquote>The courage to judge reality correctly and the courage to fight what that judgement reveals can all too easily become accomplices. I had grown used to fighting as I lived.</blockquote>
+  <blockquote>For me the question was how to keep enough distance between us for lovers to seem more like lovers.</blockquote>
+  <blockquote>The Pavilion too knew that life bewilders us with moments that take on the aspect of eternity. They are scarcely a match for the Pavilion’s eternal form taking on the aspect of a moment. At that very instant beauty, which endures, obstructs and poisons our lives. The momentary beauty life lets us glimpse is powerless against such poison. It collapses and perishes in a flash, forced into view in the dim light of its own extinction.</blockquote>
+  <blockquote>The deep, gently sloping eaves, supported on eight elegant Indian-style brackets, reached out over the surface of the pond where the moonlight rested.</blockquote>
+  <blockquote>She spoke firmly. What she did next was full of rapture and equally full of despair. Perhaps it was rapture she was conscious of, while the force that drove her to such extremes was the despair Kashiwagi had given her. Perhaps this was the indomitable afterlife of despair.</blockquote>
+</li>
+      <li data-size="170x230x16" data-kind="soft" data-color="#e8eaf1" data-style="sea" data-publisher="CITIC Press Group" data-marks="15" data-progress="69" data-cover="en-how-an-economy-grows.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=a38326805dec21a389a21c8">How an Economy Grows and Why It Crashes</a> <span class="by" data-spine="Schiff">Peter D. Schiff and Andrew J. Schiff</span>
+  <blockquote class="key">Technological innovation goes in one direction. Unless people lose their memories, productivity is bound to rise.</blockquote>
+  <blockquote>Give self-interest room to act and productive capacity quickly increases.</blockquote>
+  <blockquote>A consumer loan that adds nothing to productive capacity burdens borrower and lender alike.</blockquote>
+  <blockquote>Employees get paid for doing their work. Owners have to wait until the business turns a profit. Their return rewards them for taking the risk and for successfully bringing scarce resources together.</blockquote>
+  <blockquote>Most economists think that giving people more money to spend will increase demand. But that does nothing to change what people actually want. It merely has them spend more money on goods already made. Only a greater supply can actually satisfy more of their wants.</blockquote>
+  <blockquote>Suppose Baker and Charlie had borrowed fish from Able and used the time it bought them to develop a way of hypnotising fish instead of making nets. Things might have turned out very differently. If the technique failed, neither the borrowers, Charlie and Baker, nor Able, the lender, would have gained anything. At worst, loans to unprofitable ventures squander the community’s savings and lower productivity. The lender then struggles to recover even the principal, let alone the interest.</blockquote>
+  <blockquote>Steadily falling prices would also encourage the islanders to save. They knew the fish they held today would be worth more tomorrow. Strange as it may sound, a fish saved really was a fish earned. As people saved, more capital would become available for lending and investment, which meant more production and ultimately more consumption.</blockquote>
+  <blockquote>The value of labour generally depends on the capital the worker uses. The better the capital, the more valuable the labour. Put the same effort into driving a bulldozer as into wielding a shovel and you can dig a much larger hole. It pays to work with the best capital available.</blockquote>
+  <blockquote>Responsibility for wages lies with the employees themselves, rather than with the law.</blockquote>
+  <blockquote>Even under a minimum wage, it is workers’ productivity that makes these benefits possible. Yet the regulations take away the workers’ freedom to choose.</blockquote>
+  <blockquote>One day Finnigan might save enough fish to build a fish cart of his own and compete with his old employer. To forestall this, Murray would have to pay Finnigan properly: more than he could earn on his own, but not so much as to put the idea of going into business for himself into his head.</blockquote>
+  <blockquote>A lower savings rate also signals that people would rather spend their savings soon. That discourages investment to meet future wants.</blockquote>
+  <blockquote>Governments disturb credit markets by passing laws that favour certain loans and certain groups of borrowers. They also influence the flow of credit in a more fundamental way, by manipulating interest rates.</blockquote>
+  <blockquote>By raising or lowering the federal funds rate, the Federal Reserve does not directly set the rate a particular bank charges on each loan, but it moves the market up or down. Banks generally charge the public more than they pay to borrow from the Fed. So when the Fed moves its benchmark, businesses and individuals pay more or less to borrow.</blockquote>
+  <blockquote>First, the mechanism assumes that a handful of people at the Fed know the appropriate rate of interest better than millions of people deciding independently, otherwise known as the market. Yet the Fed has no direct stake in the rate. It produces no savings and bears no loss when a loan goes bad. It is ordinary people who accumulate savings, while a bank’s profits depend on how well it is run. Without that connection, lending is bound to be inefficient.</blockquote>
+  <blockquote>What we can say with rather more certainty is that a government monopoly on public facilities and services is almost bound to breed inefficiency and corruption.</blockquote>
+</li>
+      <li data-size="130x190x18" data-kind="soft" data-color="#9c5869" data-style="literary" data-publisher="People’s Literature Publishing House" data-marks="15" data-read="Jul 2025" data-cover="en-the-lady-of-the-camellias.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=06332f20716395b6063fa3e">The Lady of the Camellias</a> <span class="by" data-spine="Dumas fils">Alexandre Dumas fils</span>
+  <blockquote class="key">She is the dead body that I like the best. You see, sir, we are obliged to love the dead, for we are kept so busy, we have hardly time to love anything else.</blockquote>
+  <blockquote>The sun sank to sleep in a twilight dazzling with gold and azure.</blockquote>
+  <blockquote>I did not speak a word; my soul seemed to have passed into my heart and my heart into my eyes.</blockquote>
+  <blockquote>Even the purest resolution has its vulgar, ridiculous entanglements.</blockquote>
+  <blockquote>All these circumstances, often repeated in Paris, the mother city of scandal, had begun to be forgotten.</blockquote>
+  <blockquote>Having longed to suffer for this woman, I was afraid that she would accept me too promptly and give me at once what I fain would have purchased by long waiting or some great sacrifice. We men are built like that, and it is very fortunate that the imagination lends so much poetry to the senses, and that the desires of the body make thus such concession to the dreams of the soul.</blockquote>
+  <blockquote>My room seemed too small to contain my happiness. I needed the whole of nature to unbosom myself.</blockquote>
+  <blockquote>We stand first in their self-esteem, last in their esteem.</blockquote>
+  <blockquote>Perhaps you know the inn, which is a hotel on week days and a tea garden on Sundays. There is a magnificent view from the garden, which is at the height of an ordinary first floor. On the left the Aqueduct of Marly closes in the horizon, on the right one looks across hill after hill; the river, almost without current at that spot, unrolls itself like a large white watered ribbon between the plain of the Gabillons and the island of Croissy, lulled eternally by the trembling of its high poplars and the murmur of its willows.</blockquote>
+  <blockquote>That was the dream that the hot sun brought to me that day through the leaves of the trees.</blockquote>
+  <blockquote>Time went slowly. The sky was covered with clouds. An autumn rain lashed the windows. The empty bed seemed at moments to assume the aspect of a tomb. I was afraid. I opened the door. I listened, and heard nothing but the voice of the wind in the trees. Not a vehicle was to be seen on the road. The half hour sounded sadly from the church tower. I began to fear lest someone should enter. It seemed to me that only a disaster could come at that hour and under that sombre sky.</blockquote>
+  <blockquote>Two o’clock struck. I still waited a little. Only the sound of the bell troubled the silence with its monotonous and rhythmical stroke.</blockquote>
+  <blockquote>At last I left the room, where every object had assumed that melancholy aspect which the restless solitude of the heart gives to all its surroundings.</blockquote>
+</li>
+      <li data-size="148x210x18" data-kind="hard" data-color="#f6f4f0" data-style="modern" data-publisher="CITIC Press Group" data-marks="15" data-read="May 2026" data-cover="en-the-almanack-of-naval-ravikant.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=e1e32b00729fc94fe1e824d">The Almanack of Naval Ravikant</a> <span class="by">Eric Jorgenson</span>
+  <blockquote class="key">So, my definition of wealth is much more businesses and assets that can earn while you sleep.</blockquote>
+  <blockquote>When you are torn over a difficult decision, take the path that will hurt more in the short term.</blockquote>
+  <blockquote>At work, spend time with people more successful than you. At play, spend time with people happier than you.</blockquote>
+  <blockquote>If you wouldn’t want to work with someone for life, don’t work with them for a day.</blockquote>
+  <blockquote>It matters enormously that everybody knows who is answerable for what. Without accountability there is little incentive, and no way to build credibility. Accountability also brings risk. You can fail, be humiliated, and have your own name attached to the failure.</blockquote>
+  <blockquote>You are also more likely to acquire skills that society cannot yet teach on demand. If other people can be trained to do your job, they can replace you. And when you are easy to replace, there is little reason to pay you well. Remember that the surest way to command your field is to master something distinctive that people need.</blockquote>
+  <blockquote>If all your beliefs fit neatly into one “ism” or one school of thought, treat those beliefs with considerable suspicion.</blockquote>
+  <blockquote>Along with being scrupulously honest, you can follow something Buffett advised long ago. Be specific in your praise and general in your criticism.</blockquote>
+  <blockquote>There’s a saying attributed to Caesar: if you want something done, go yourself. If you don’t, send someone. He means that to get a thing done well you have to do it yourself. As the principal you feel ownership, care about the outcome and do the job well. As the agent you are working for someone else and may do badly because you have little stake in it. You are looking to maximise your own interest rather than the value of the principal’s assets.</blockquote>
+  <blockquote>That is why so much of the greatness in life grows out of suffering. You have to see the darker side before you can long for the brighter one or appreciate it.</blockquote>
+  <blockquote>My personal measure of happiness is how much of the day I spend discharging obligations instead of following my interests.</blockquote>
+  <blockquote>One thing I do is step back and look at old hurts. I write them down. What happened after my last breakup, my last business failure, my last spell of ill health? That way I can see how I grew in the years that followed. With small setbacks, another trick is to change the angle. Part of me still reacts negatively at once, but now I ask myself what good there might be in it. I’m running late for a meeting. What’s good about that? I can relax and watch the birds and clouds. I’ll also spend a little less time in a boring meeting. There’s an upside to everything.</blockquote>
+  <blockquote>Sustained concentration is a skill. It has something to do with being able to relax, live in the present and be happy, as well as with getting more done.</blockquote>
+  <blockquote>Social approval comes from within a group. To win it, you read what everybody else in the group is reading. To stand apart takes a contrary streak, a little rebellion. It takes being able to say, “No, I’m going to do what I choose. Whatever it does to my standing, I’m going to learn what interests me.”</blockquote>
+  <blockquote>Persuasion matters. If you can influence other people, you can get a great deal done. I think it’s a real skill, one you can learn without extraordinary difficulty. Mathematics helps you tackle all sorts of complicated problems. If you want to earn money, do science or understand game theory, politics, economics, investing or computers, you need to learn mathematics. It is at the centre of all of them, the most fundamental language of nature.</blockquote>
+</li>
+      <li data-size="130x184x8" data-kind="soft" data-color="#e23a32" data-style="modern" data-publisher="China Democracy and Legal System Publishing House" data-marks="10" data-progress="19" data-cover="en-the-communist-manifesto.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=c02321e0813ab7cc5g0165d2">The Communist Manifesto</a> <span class="by" data-spine="Marx &amp; Engels">Karl Marx and Friedrich Engels</span>
+  <blockquote class="key">A spectre is haunting Europe—the spectre of Communism.</blockquote>
+  <blockquote>The history of all hitherto existing society is the history of class struggles.</blockquote>
+  <blockquote>The cheap prices of commodities are the heavy artillery with which it batters down all Chinese walls, with which it forces the barbarians’ intensely obstinate hatred of foreigners to capitulate.</blockquote>
+  <blockquote>In one word, it creates a world after its own image.</blockquote>
+  <blockquote>The modern bourgeois society that has sprouted from the ruins of feudal society has not done away with class antagonisms. It has but established new classes, new conditions of oppression, new forms of struggle in place of the old ones.</blockquote>
+  <blockquote>Division of labour between the different corporate guilds vanished in the face of division of labour in each single workshop.</blockquote>
+  <blockquote>Each step in the development of the bourgeoisie was accompanied by a corresponding political advance of that class. An oppressed class under the sway of the feudal nobility, an armed and self-governing association in the medieval commune: here independent urban republic (as in Italy and Germany); there taxable “third estate” of the monarchy (as in France); afterwards, in the period of manufacturing proper, serving either the semi-feudal or the absolute monarchy as a counterpoise against the nobility, and, in fact, cornerstone of the great monarchies in general, the bourgeoisie has at last, since the establishment of Modern Industry and of the world market, conquered for itself, in the modern representative State, exclusive political sway. The executive of the modern state is but a committee for managing the common affairs of the whole bourgeoisie.</blockquote>
+  <blockquote>It has pitilessly torn asunder the motley feudal ties that bound man to his “natural superiors”, and has left remaining no other nexus between man and man than naked self-interest, than callous “cash payment”.</blockquote>
+  <blockquote>In one word, for exploitation, veiled by religious and political illusions, it has substituted naked, shameless, direct, brutal exploitation.</blockquote>
+  <blockquote>The bourgeoisie keeps more and more doing away with the scattered state of the population, of the means of production, and of property. It has agglomerated population, centralised the means of production, and has concentrated property in a few hands. The necessary consequence of this was political centralisation. Independent, or but loosely connected provinces, with separate interests, laws, governments, and systems of taxation, became lumped together into one nation, with one government, one code of laws, one national class-interest, one frontier, and one customs-tariff.</blockquote>
+</li>
+      <li data-size="145x210x18" data-kind="soft" data-color="#6a7174" data-style="literary" data-publisher="Central Compilation &amp; Translation Press" data-marks="9" data-progress="11" data-cover="en-the-prince.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=3f2328b0718eb9c03f24832">The Prince</a> <span class="by">Niccolò Machiavelli</span>
+  <blockquote class="key">For injuries ought to be done all at one time, so that, being tasted less, they offend less; benefits ought to be given little by little, so that the flavour of them may last longer.</blockquote>
+  <blockquote>Reputation is simply the outward deference paid to successful human power. It has little to do with the moral precepts that might tie a government’s hands.</blockquote>
+  <blockquote>Constitutional government is possible only after an unconstitutional beginning.</blockquote>
+  <blockquote>Your generosity, or liberality, is of little use unless somebody sees it and judges you generous, or unless it wins you a name for generosity. Yet a prince cannot earn such a name by actually being generous. He can lavish gifts only on a few, and to do it he must tax the many. Once he has offended the many he will be forced to economise, and his reputation for stinginess will soon follow. The way to earn a name for generosity, then, is to care little at first about being thought miserly. As soon as the people see their prince accomplish things without laying new burdens on them, they will judge him generous towards them and miserly only towards the few to whom he has given nothing. “Generosity” comes in the end to mean taking little rather than giving much.</blockquote>
+  <blockquote>In seeking support, however, he must reckon with the “two contrary dispositions” found in every city: the people wish to be free from domination and oppression by the great, while the great wish to dominate and oppress the people (Chapter 9).</blockquote>
+  <blockquote>The lesson here is that constitutional government becomes possible only after an unconstitutional beginning.</blockquote>
+  <blockquote>His most characteristic act came in Romagna. Weak lords had left the region prey to lawlessness, banditry and feuds. After taking possession, Cesare sent in Remirro de Orco, a cruel but effective official. Order soon returned, and resentment grew with it. Cesare then set up a more regular court of justice. Remirro was executed and his body displayed with a bloodied knife in the square at Cesena. Machiavelli says the sight left the people both satisfied and appalled.</blockquote>
+  <blockquote>Chapter 8 of The Prince gives a grimmer example. Agathocles summoned the people and the senate on the pretext of discussing the affairs of the republic. At his signal the soldiers killed the senators and the wealthiest citizens. With them dead, he took power in Syracuse.</blockquote>
+  <blockquote>Machiavelli’s assessment is subtle. He grants Agathocles military ability and courage, yet says that killing fellow citizens, deceiving friends and living without faith, pity or religion cannot count as true virtue. Such means can win dominion, but never glory.</blockquote>
+  <blockquote>The political logic of Agathocles’ rule was this:</blockquote>
+  <blockquote>A single purge swept away the elite he considered most dangerous. A rapid consolidation of power followed.</blockquote>
+</li>
+      <li data-size="150x210x13" data-kind="soft" data-color="#d8cac3" data-style="modern" data-publisher="Sichuan Children’s Publishing House" data-marks="9" data-read="Jun 2025" data-cover="en-a-dog-called-money.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=ea232e205c3023ea2c96525">A Dog Called Money</a> <span class="by">Bodo Schäfer</span>
+  <blockquote class="key">Luck is always the product of thorough preparation and hard work.</blockquote>
+  <blockquote>A fool gets lucky once. The wise keep getting lucky.</blockquote>
+  <blockquote>The most precious gifts are the ones we earn for ourselves. Once you overcome the fear of losing face, the world opens its doors.</blockquote>
+  <blockquote>Every day without fail, do something that matters to your future.</blockquote>
+  <blockquote>If you start out thinking you will merely give it a try, you will end by failing and achieve nothing. “Trying” is an excuse. Before you have begun, you have already planned your retreat. There is no trial run. You have two choices: do it or leave it.</blockquote>
+  <blockquote>Find a difficult problem you can solve for somebody else and you can earn a great deal. My second suggestion is to put your energy into what you know, what you can do and what you already have.</blockquote>
+  <blockquote>The decisive thing in earning money is scarcely whether you have a good idea, or even how clever you are. It is how much confidence you have in yourself. Success begins the day a person concentrates on what they can do, what they know and what they have. That is why a child is perfectly capable of earning more than an adult.</blockquote>
+  <blockquote>What you earn is connected with your self-confidence. It also depends on whether you put your energy into what lies within your powers or into things beyond them. Without my success journal, I would never have thought about what kinds of work I might be suited to earning money from.</blockquote>
+  <blockquote>The biographies of entrepreneurs make another point clear. As children and students, many had to suppress their own inclinations to fit the limits imposed on their thinking. What keeps an entrepreneurial gift from taking root? Even a modest easing of that resistance would be something to welcome.</blockquote>
+</li>
+      <li data-size="155x230x32" data-kind="soft" data-color="#85afca" data-style="literary" data-publisher="New Star Press" data-marks="8" data-progress="7" data-cover="en-the-story-of-philosophy.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=e5832af0716ae806e581eab">The Story of Philosophy</a> <span class="by">Will Durant</span>
+  <blockquote class="key">To observe processes and to construct means is science; to criticize and coördinate ends is philosophy.</blockquote>
+  <blockquote>For a fact is nothing except in relation to desire; it is not complete except in relation to a purpose and a whole.</blockquote>
+  <blockquote>When genius speaks to us we feel a ghostly reminiscence of having ourselves, in our distant youth, had vaguely this self-same thought which genius now speaks, but which we had not art or courage to clothe with form and utterance.</blockquote>
+  <blockquote>In politics they divided into two schools. One, like Rousseau, argued that nature is good, and civilization bad; that by nature all men are equal, becoming unequal only by class-made institutions; and that law is an invention of the strong to chain and rule the weak. Another school, like Nietzsche, claimed that nature is beyond good and evil; that by nature all men are unequal; that morality is an invention of the weak to limit and deter the strong; that power is the supreme virtue and the supreme desire of man; and that of all forms of government the wisest and most natural is aristocracy.</blockquote>
+</li>
+      <li data-size="130x190x14" data-kind="hard" data-color="#b08545" data-style="literary" data-marks="7" data-progress="38" data-cover="en-klingsors-last-summer.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=2eb32580813aba09dg01940c">Klingsor’s Last Summer</a> <span class="by">Hermann Hesse</span>
+  <blockquote class="key">Melancholy sat like a giant astride his trembling heart.</blockquote>
+  <blockquote>A smile spread like moonlight over his twisted face.</blockquote>
+  <blockquote>Each dead leaf and chip of wood was a little boat, rushing ahead one moment, caught and stranded the next. They knew delight and suffering and every turn of an unpredictable fate. What happened to them was what happened to me.</blockquote>
+  <blockquote>For days the brown woods in the distance had been flashing a clear emerald green. Today on the little path at Leidensteig I found the first primrose buds just opening. Soft April clouds floated dreamily in a sky washed bright with moisture. The wide brown fields, still unsown, glistened and stretched expectantly into the mild air, as though they longed for creation, for their silent strength to be tried and felt and multiplied in thousands of green shoots and flourishing stalks. In that gentle weather, only just turning warm, everything waited, sprouted, dreamed and hoped: buds for the sun, clouds for the fields, young grass for the breeze.</blockquote>
+  <blockquote>Yet how beautiful the feeling in his breast was, how painful and hard to understand: that love and flickering longing for certain bright fragments of life, that feverish, sweet impulse to look and to create! And already, dimly, as through a veil, he felt how childish and futile everything he did was.</blockquote>
+  <blockquote>It was the golden hour of evening. Daylight still shone everywhere, yet the moon had already claimed a patch of sky to light for itself, and the first bats were flying through the faintly quivering blue of dusk. The edge of a wood still bathed in the warmth of the last sun. Gleaming chestnut trunks stood out against black shadow. A yellow farmhouse, like a piece of topaz, softly gave back the light it had absorbed all day. A path through meadows, vineyards and woods ran now rose, now blue-violet. Here and there the acacia boughs were turning yellow. To the west the blue mountains were still wrapped in a green-gold light.</blockquote>
+</li>
+      <li data-size="150x220x26" data-kind="soft" data-color="#b11924" data-style="modern" data-publisher="Tiandi Publishing House" data-marks="6" data-read="Sep 2025" data-cover="en-the-red-beginning.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=fc832b90813ab79bcg018479">The Red Beginning</a> <span class="by" data-spine="Ye Yonglie">Ye Yonglie</span>
+  <blockquote class="key">What begins on a modest scale may be immense by the time it is done.</blockquote>
+  <blockquote>When the Shanghai Socialist Youth League was founded, there was no age limit. Even Chen Duxiu, at forty-one, was a member.</blockquote>
+  <blockquote>Lenin established the Far Eastern Republic as a buffer state in the Far East to facilitate dealings with the Entente powers. In the winter of 1922, after the Red Army had driven the Japanese forces out of the region, the republic was incorporated into Soviet Russia.</blockquote>
+  <blockquote>When formally founded in May 1922 it was called the Socialist Youth League of China. In 1925 it became the Communist Youth League of China. In November 1935, to respond to the war against Japan and draw young people into the resistance, the League was reorganised. The Chinese National Liberation Vanguard, the Youth National Salvation Association and the Youth Anti-Japanese Vanguard were among the organisations formed. In 1946 a New Democratic Youth League of China was set up on a trial basis. It was formally established in April 1949 and renamed the Communist Youth League of China in May 1957.</blockquote>
+  <blockquote>Thus Yu Xiusong became the first secretary of the Socialist Youth League of China.</blockquote>
+</li>
+      <li data-size="165x235x26" data-kind="soft" data-color="#9dc4c9" data-style="modern" data-publisher="China Machine Press" data-marks="6" data-progress="22" data-cover="en-the-art-of-strategy.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=91a32240813ab88a5g015c11">The Art of Strategy</a> <span class="by" data-spine="Dixit &amp; Nalebuff">Avinash K. Dixit and Barry J. Nalebuff</span>
+  <blockquote class="key">Look ahead and reason back.</blockquote>
+  <blockquote>You may think you are playing a game, when it is only part of a larger game. There is always a larger game.</blockquote>
+  <blockquote>When just one person is deciding, greater freedom of action may never hurt. In a game, it can work to a player’s disadvantage.</blockquote>
+  <blockquote>More than two thousand years ago Aristotle considered the relation between knowledge and success. Human knowledge could be divided into experience, art and wisdom, yet individual success depended on experience. Someone with experience might fare better than someone who possessed an art but lacked experience. The experienced person, however, knew that a thing was so without knowing why. The person skilled in an art knew the reason too, and was therefore wiser.</blockquote>
+  <blockquote>The main difference between a science and an art is that a science can be learned systematically and logically. The art of strategy can be cultivated only through examples, experience and practice.</blockquote>
+  <blockquote>We neither live nor act in a vacuum. When we change our behaviour, we cannot count on everything else staying as it was.</blockquote>
+</li>
+      <li data-size="128x182x16" data-kind="soft" data-color="#8bc2e1" data-style="literary" data-publisher="Baihuazhou Literature and Art Publishing House" data-marks="5" data-read="Jan 2026" data-cover="en-weathering-with-you.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=fff32b30719630abfff37cf">Weathering with You</a> <span class="by">Makoto Shinkai</span>
+  <blockquote class="key">That voice knows our past and our future. It will never reproach us for any decision or choice we make. Silently it accepts all that has ever happened.</blockquote>
+  <blockquote>It was so blue it looked manufactured, as if the sky itself were a fake.</blockquote>
+  <blockquote>In a world blurred by rain, that one spot alone blazed with colour.</blockquote>
+  <blockquote>Hina stopped looking at the ring and raised her face to me. Her eyes were tinged with blue, and deep in them something wavered. I couldn’t tell what it was. I just nodded and said…</blockquote>
+  <blockquote>After a while Hina spoke. With an effort I tore my gaze away and looked at her face. She was on the verge of tears, then suddenly she smiled gently. “Where are you looking?” “Nowhere…” I answered by reflex. No. I couldn’t. I mustn’t cry. I mustn’t, and yet… “I’m looking at you.” The tears poured out as though something in my eyes had broken. I wiped them with both hands and pressed my fists against my eyes, wishing I could push the tears back in. “Why are you crying?” Hina smiled tenderly. Even now you’re smiling. And then I couldn’t stop crying at all.</blockquote>
+</li>
+      <li data-size="150x220x26" data-kind="soft" data-color="#dfc8ca" data-style="modern" data-publisher="CITIC Press Group" data-marks="4" data-progress="9" data-cover="en-emotional-intelligence.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=69632d20597c6d6963b501b">Emotional Intelligence</a> <span class="by">Daniel Goleman</span>
+  <blockquote class="key">A view of human nature that ignores the power of emotions is sadly shortsighted.</blockquote>
+  <blockquote>The higher the position, you will find, the less IQ and technical competence matter as measures of success.</blockquote>
+  <blockquote>Our emotions have been vital guides. But civilisation has developed so rapidly that the slow work of evolution has fallen behind the demands of the present.</blockquote>
+  <blockquote>Reason distinguishes human beings from animals. Deprived of reason, a person becomes an animal. Our desires are limitless and our resources finite, so we must learn to govern our desires. Emotions too are limitless, while our room to act freely is finite. We must learn to govern our emotions before they overflow.</blockquote>
+</li>
+      <li data-size="150x220x16" data-kind="soft" data-color="#664f45" data-style="modern" data-publisher="Jiuzhou Press" data-marks="4" data-progress="36" data-cover="en-the-case-of-the-speluncean-explorers.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=70132e70813ab9f22g016f9c">The Case of the Speluncean Explorers: Nine New Opinions</a> <span class="by">Peter Suber</span>
+  <blockquote class="key">A man may break the letter of the law without breaking the law itself.</blockquote>
+  <blockquote>All positive law ought to rest on the possibility of human beings living together.</blockquote>
+  <blockquote>Whatever particular ends the different branches of our law pursue, a moment’s reflection shows that all are ultimately directed towards making it easier for people to live together and towards fairness and equity in the relations that arise between them.</blockquote>
+  <blockquote>Attempts have been made again and again to reconcile the legal treatment of self-defence with the language of the statute. To my mind they amount to ingenious sophistry. The exception for self-defence can be reconciled only with the statute’s purpose. Its literal wording admits of no such reconciliation.</blockquote>
+</li>
+      <li data-size="148x210x20" data-kind="soft" data-color="#f6f4f0" data-style="modern" data-publisher="Yunnan People’s Publishing House" data-marks="4" data-progress="11" data-cover="en-the-details-of-the-rule-of-law.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=be832770813ab6b8eg01004a">The Details of the Rule of Law</a> <span class="by" data-spine="Luo Xiang">Luo Xiang</span>
+  <blockquote class="key">To acknowledge one’s ignorance is to open the door to wisdom.</blockquote>
+  <blockquote>Doubt is meant to help us correct our errors. If we use it to demolish everything, we end in nihilism.</blockquote>
+  <blockquote>Our knowledge of truth is limited. That does not make truth itself relative.</blockquote>
+  <blockquote>The twentieth-century liberal thinker Isaiah Berlin divided thinkers into foxes and hedgehogs. The hedgehog follows one principle in everything: monism. The fox is elusive and resourceful: pluralism. Monism sees things in black and white, takes a definite stand and seeks to cover the whole world with a single theory or system. People today are fond of it because it readily answers both intellectual and emotional needs. Yet monist thinking has brought innumerable calamities, among them the racial intolerance of Nazi Germany. Pluralism, grounded in experience and mindful of the limits of reason, has drawn far less blood.</blockquote>
+  <blockquote>The philosopher Philippa Foot first posed the trolley problem in 1967 as a challenge to utilitarian ethics. But the problem concerns criminal law as well as philosophy and ethics.</blockquote>
+</li>
+      <li data-size="160x230x48" data-kind="hard" data-color="#d56105" data-style="literary" data-publisher="Tianjin People’s Publishing House" data-marks="4" data-read="Sep 2026" data-cover="en-the-complete-sherlock-holmes.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=abc326b07192f440abcfa9e">The Complete Sherlock Holmes</a> <span class="by" data-spine="Conan Doyle">Arthur Conan Doyle</span>
+  <blockquote class="key">There’s an east wind coming all the same, such a wind as never blew on England yet. It will be cold and bitter, Watson, and a good many of us may wither before its blast. But it’s God’s own wind none the less, and a cleaner, better, stronger land will lie in the sunshine when the storm has cleared.</blockquote>
+  <blockquote>You can, for example, never foretell what any one man will do, but you can say with precision what an average number will be up to. Individuals vary, but percentages remain constant. So says the statistician.</blockquote>
+  <blockquote>I suppose that I am commuting a felony, but it is just possible that I am saving a soul.</blockquote>
+  <blockquote>It was a September evening, and not yet seven o’clock, but the day had been a dreary one, and a dense drizzly fog lay low upon the great city. Mud-coloured clouds drooped sadly over the muddy streets. Down the Strand the lamps were but misty splotches of diffused light which threw a feeble circular glimmer upon the slimy pavement. The yellow glare from the shop-windows streamed out into the steamy, vaporous air, and threw a murky, shifting radiance across the crowded thoroughfare. There was, to my mind, something eerie and ghost-like in the endless procession of faces which flitted across these narrow bars of light,—sad faces and glad, haggard and merry. Like all human kind, they flitted from the gloom into the light, and so back into the gloom once more.</blockquote>
+</li>
+      <li data-size="130x184x11" data-kind="hard" data-color="#ddddd8" data-style="literary" data-publisher="Tianjin People’s Publishing House" data-marks="3" data-progress="73" data-cover="en-strait-is-the-gate.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=39e323e0716a308739e70be">Strait Is the Gate</a> <span class="by">André Gide</span>
+  <blockquote class="key">Strive to enter by the narrow gate.</blockquote>
+  <blockquote>The scent of flowers mingled with the smell of dead beech leaves. The air was heavy with autumn. The fruit trees growing against their frames were warm in the sun, yet the eastern sky was exceptionally clear.</blockquote>
+  <blockquote>Her voice was quiet and sad, but a smile lit her face, lending it an extraordinary warmth and serenity.</blockquote>
+  <blockquote>Never had I seen her so absorbed, so tender. Never had she shown so deep a love.</blockquote>
+</li>
+      <li data-size="140x203x24" data-kind="soft" data-color="#f6f4f3" data-style="literary" data-publisher="The Commercial Press" data-marks="3" data-progress="19" data-cover="en-republic.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=40a32b8072051bdb40a6b87">Republic</a> <span class="by">Plato</span>
+  <blockquote class="key">Now the worst part of the punishment is that he who refuses to rule is liable to be ruled by one who is worse than himself.</blockquote>
+  <blockquote>And for this reason, I said, money and honour have no attraction for them; good men do not wish to be openly demanding payment for governing and so to get the name of hirelings, nor by secretly helping themselves out of the public revenues to get the name of thieves. And not being ambitious they do not care about honour.</blockquote>
+  <blockquote>And would you call justice vice? No, I would rather say sublime simplicity.</blockquote>
+  <blockquote>Then now, Thrasymachus, there is no longer any doubt that neither arts nor governments provide for their own interests; but, as we were before saying, they rule and provide for the interests of their subjects who are the weaker and not the stronger—to their good they attend and not to the good of the superior. And this is the reason, my dear Thrasymachus, why, as I was just now saying, no one is willing to govern; because no one likes to take in hand the reformation of evils which are not his concern without remuneration. For, in the execution of his work, and in giving his orders to another, the true artist does not regard his own interest, but always that of his subjects; and therefore in order that rulers may be willing to rule, they must be paid in one of three modes of payment, money, or honour, or a penalty for refusing.</blockquote>
+</li>
+      <li data-size="170x240x34" data-kind="hard" data-color="#afa59a" data-style="modern" data-publisher="CITIC Press Group" data-marks="2" data-progress="16" data-cover="en-poor-charlies-almanack.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=62f321d0811e55664g016535">Poor Charlie’s Almanack</a> <span class="by">Charles T. Munger</span>
+  <blockquote class="key">Quickly rule out what you ought not to do. Bring skill and knowledge from several disciplines to bear on what you ought to do. Then, when the right opportunity comes, and only then, act decisively.</blockquote>
+</li>
+      <li data-size="130x184x10" data-kind="soft" data-color="#ad8f2e" data-style="literary" data-publisher="Shanghai Translation Publishing House" data-marks="2" data-read="Aug 2025" data-cover="en-animal-farm.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=c7932430715b9fd8c7913fa">Animal Farm</a> <span class="by">George Orwell</span>
+  <blockquote class="key">All animals are equal, but some animals are more equal than others.</blockquote>
+  <blockquote>The grass and the bursting hedges were gilded by the level rays of the sun.</blockquote>
+</li>
+      <li data-size="155x230x48" data-kind="hard" data-color="#5c5d68" data-style="literary" data-publisher="Chongqing Publishing House" data-marks="2" data-read="Sep 2025" data-cover="en-a-game-of-thrones.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=330322e05cf7d6330dfa225">A Song of Ice and Fire</a> <span class="by">George R. R. Martin</span>
+  <blockquote class="key">Winter is coming.</blockquote>
+  <blockquote>Fear sat in his belly like a meal he could not digest.</blockquote>
+  <blockquote>The branches shivered faintly in the wind, reaching out wooden fingers to scratch at one another.</blockquote>
+</li>
+      <li data-size="150x220x20" data-kind="hard" data-color="#cfd7ba" data-style="modern" data-marks="1" data-progress="25" data-cover="en-a-thousand-brains.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=45a329e0813ab7190g012b04">A Thousand Brains</a> <span class="by">Jeff Hawkins</span>
+  <blockquote class="key">Mountcastle proposed that the many forms of intelligence likewise arise from one basic algorithm.</blockquote>
+</li>
+      <li data-size="155x230x34" data-kind="soft" data-color="#38436d" data-style="literary" data-publisher="Zhonghua Book Company" data-marks="1" data-progress="1" data-cover="en-a-biography-of-the-yongzheng-emperor.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=85f32ad0813ab7f00g0183dd">A Biography of the Yongzheng Emperor</a> <span class="by" data-spine="Feng Erkang">Feng Erkang</span>
+  <blockquote class="key">This is the man I am! This is my nature! This is the emperor I am!</blockquote>
+</li>
+      <li data-size="140x210x22" data-kind="soft" data-color="#274264" data-style="literary" data-publisher="Beijing United Publishing Company" data-marks="1" data-progress="0" data-cover="en-han-feizi.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=0c332090718443e90c34969">Han Feizi</a> <span class="by" data-spine="Han Fei">Han Fei</span>
+  <blockquote class="key">The law does not bow to the highborn, any more than a marking line bends to suit crooked wood.</blockquote>
+  <blockquote>The business of persuasion lies in knowing how to bring out what your listener takes pride in and pass over what causes shame.</blockquote>
+</li>
+      <li data-size="150x220x48" data-kind="hard" data-color="#efe0a4" data-style="literary" data-publisher="China Literature and History Press" data-marks="1" data-progress="0" data-cover="en-records-of-the-grand-historian.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=7cb324e0727ab1f17cbf4c1">Records of the Grand Historian</a> <span class="by" data-spine="Sima Qian">Sima Qian</span>
+  <blockquote class="key">Ah, how can sparrows and swallows know the ambitions of a swan?</blockquote>
+  <blockquote>It gathers in the sun and moon, the stars, the ripples on the water, earth and stone, gold and jade.</blockquote>
+</li>
+      <li data-size="145x210x36" data-kind="soft" data-color="#506e73" data-style="literary" data-publisher="Shanghai Translation Publishing House" data-marks="1" data-progress="4" data-cover="en-the-idiot.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=3be3244071e55adf3be703a">The Idiot</a> <span class="by">Fyodor Dostoevsky</span>
+  <blockquote class="key">Beauty will save the world.</blockquote>
+</li>
+      <li data-size="150x220x40" data-kind="hard" data-color="#d6c15f" data-style="literary" data-publisher="Beijing Daily Press" data-marks="1" data-progress="0" data-cover="en-the-complete-works-of-zeng-guofan.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=ed032fa071cdeb23ed02e8a">The Complete Works of Zeng Guofan</a> <span class="by" data-spine="Zeng Guofan">Zeng Guofan</span>
+  <blockquote class="key">His was a nature of rare purity and commanding strength, steeped in virtue, benevolence and righteousness.</blockquote>
+</li>
+      <li data-size="145x210x45" data-kind="soft" data-color="#262930" data-style="modern" data-publisher="Changjiang Press" data-marks="1" data-read="done" data-cover="en-dragon-raja.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=05e329405e3dd605ee04cec">Dragon Raja</a> <span class="by" data-spine="Jiang Nan">Jiang Nan</span>
+  <blockquote class="key">Between the swinging hems of skirts and the feet beneath them, the summer that was so late in coming seemed suddenly to have arrived.</blockquote>
+  <blockquote>In an instant the thunder receded. The long street in the rain seemed to stretch on and on in slow motion.</blockquote>
+</li>
+      <li data-size="145x210x20" data-kind="soft" data-color="#e4d8ba" data-style="literary" data-publisher="Beijing United Publishing Company" data-marks="1" data-read="Sep 2025" data-cover="en-the-unlikely-pilgrimage-of-harold-fry.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=0ce3255059831a0ce16547b">The Unlikely Pilgrimage of Harold Fry</a> <span class="by">Rachel Joyce</span>
+  <blockquote class="key">Overhead the green trees cast their shade. Their dense branches met to form a tunnel, threaded with pointed new shoots and clouds of blossom.</blockquote>
+</li>
+      <li data-size="128x182x45" data-kind="soft" data-color="#d4cfd1" data-style="modern" data-publisher="Guangzhou Tianwen Kadokawa Animation &amp; Comics" data-marks="0" data-progress="13" data-cover="en-sword-art-online-1-aincrad.jpg">
+  <a href="https://weread.qq.com/book-detail?type=1&amp;v=85b32940723fa7bc85b6871">Sword Art Online</a> <span class="by">Reki Kawahara</span>
+  <blockquote class="key">This may be a game, but it is deadly serious.</blockquote>
+</li>
+    </ul>
+  </section>
+
+  <section id="photos" data-nav="Photos">
+    <h2>Photos</h2>
+    <ul class="photos">
+      <li><img src="assets/photos/bar.webp" alt="bar" width="1600" height="1304" loading="lazy"></li>
+      <li><img src="assets/photos/summer-practice.webp" alt="summer-practice" width="1600" height="1304" loading="lazy"></li>
+      <li><img src="assets/photos/fuji.webp" alt="fuji" width="1600" height="1304" loading="lazy"></li>
+      <li><img src="assets/photos/lanyard.webp" alt="lanyard" width="1600" height="1180" loading="lazy"></li>
+      <li><img src="assets/photos/akihabara.webp" alt="akihabara" width="1600" height="1304" loading="lazy"></li>
+      <li><img src="assets/photos/nobel-2036.webp" alt="nobel-2036" width="1252" height="1600" loading="lazy"></li>
+      <li><img src="assets/photos/podium.webp" alt="podium" width="906" height="1600" loading="lazy"></li>
+      <li><img src="assets/photos/tower-night.webp" alt="tower-night" width="1181" height="1600" loading="lazy"></li>
+      <li><img src="assets/photos/congress.webp" alt="congress" width="1600" height="1026" loading="lazy"></li>
+    </ul>
+  </section>
+
+  <section id="messages">
+    <h2>Messages</h2>
+    <ol class="messages" data-l10n="messages">
+      <li><blockquote>I have known Yiming Xu for about two years, first as his instructor in Database and Database System Exercise, and later as his research advisor in computer vision.</blockquote>
+        <p class="from"><b>Xue Xinwei</b>, Associate Professor, Dalian University of Technology · research advisor</p></li>
+      <li><blockquote>He is interested in the principles behind a problem, not only in reaching the correct answer, and he pays attention to the logic and efficiency of his solutions.</blockquote>
+        <p class="from"><b>Xue Xinwei</b>, Associate Professor, Dalian University of Technology · research advisor</p></li>
+      <li><blockquote>He has a genuine interest in research: he wants to understand why a method succeeds or fails, he revises his assumptions when experiments disagree with them, and he keeps working through difficult problems with patience.</blockquote>
+        <p class="from"><b>Xue Xinwei</b>, Associate Professor, Dalian University of Technology · research advisor</p></li>
+      <li><blockquote>I taught Yiming Xu Operating System in the 2024–2025 academic year and have known him for about two years.</blockquote>
+        <p class="from"><b>Xia Qiufen</b>, Associate Professor and Doctoral Advisor, Dalian University of Technology</p></li>
+      <li><blockquote>In theoretical analysis he is rarely satisfied with a superficial understanding; he examines the assumptions behind a design, its limitations, and the conditions under which a solution holds.</blockquote>
+        <p class="from"><b>Xia Qiufen</b>, Associate Professor and Doctoral Advisor, Dalian University of Technology</p></li>
+      <li><blockquote>He has solid technical ability, communicates clearly, is willing to collaborate, and takes responsibility in a team; he also shows initiative and the maturity to handle several demanding commitments at once.</blockquote>
+        <p class="from"><b>Xia Qiufen</b>, Associate Professor and Doctoral Advisor, Dalian University of Technology</p></li>
+    </ol>
+    <ol class="messages" data-l10n="messages" lang="zh-CN">
+      <li><blockquote>我认识徐一鸣大约两年，先是他的《数据库》和《数据库系统课程设计》授课教师，后来是他在计算机视觉方向的科研导师。</blockquote>
+        <p class="from"><b>薛昕惟</b>，大连理工大学副教授 · 科研导师</p></li>
+      <li><blockquote>他关心的是问题背后的原理，而不只是得到正确答案，做出来的方案也注意逻辑和效率。</blockquote>
+        <p class="from"><b>薛昕惟</b>，大连理工大学副教授 · 科研导师</p></li>
+      <li><blockquote>他对研究本身有兴趣：愿意弄清一个方法为什么成功或失败，实验结果与原先的判断不一致时会修正假设，也能耐心把困难的问题继续做下去。</blockquote>
+        <p class="from"><b>薛昕惟</b>，大连理工大学副教授 · 科研导师</p></li>
+      <li><blockquote>我在 2024–2025 学年为徐一鸣讲授《操作系统》，认识他大约两年。</blockquote>
+        <p class="from"><b>夏秋粉</b>，大连理工大学副教授、博士生导师</p></li>
+      <li><blockquote>在理论分析中，他很少满足于表面的理解，而会考察一个设计背后的假设、它的局限，以及它在什么条件下成立。</blockquote>
+        <p class="from"><b>夏秋粉</b>，大连理工大学副教授、博士生导师</p></li>
+      <li><blockquote>他有扎实的技术能力，善于沟通，愿意合作，也能承担责任；在课程之外，他表现出主动性，以及同时处理多项事务的成熟度。</blockquote>
+        <p class="from"><b>夏秋粉</b>，大连理工大学副教授、博士生导师</p></li>
+    </ol>
+    <div id="leave-message">
+      <form class="leave-message" action="https://formspree.io/f/mkjrybyb" method="POST">
+        <p data-i18n="form.title">Leave a message</p>
+        <textarea name="message" rows="3" maxlength="1200" required aria-label="Your message" data-i18n-attr="aria-label:form.message"></textarea>
+        <input name="from" maxlength="160" placeholder="Your name, and how to reach you (optional)" aria-label="Your name, and how to reach you" data-i18n-attr="placeholder:form.fromPlaceholder;aria-label:form.from">
+        <input class="lm-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit" data-i18n="form.send">Send</button>
+      </form>
+    </div>
+</section>
+
+  <section id="online" data-nav="Contact">
+    <h2>Contact</h2>
+    <ul class="links" data-l10n="links">
+      <li><a href="mailto:xuyim0147@gmail.com">Email</a> <span>xuyim0147@gmail.com</span></li>
+      <li><a href="https://github.com/AnnoyingC">GitHub</a> <span>@AnnoyingC</span></li>
+      <li><a href="https://scholar.google.com/citations?user=mFGvyAQAAAAJ&amp;hl=en">Google Scholar</a> <span>Yiming Xu</span></li>
+      <li><a href="?plain=1#leave-message">Leave me a message</a> <span>Desk phone</span></li>
+    </ul>
+    <ul class="links" data-l10n="links" lang="zh-CN">
+      <li><a href="mailto:xuyim0147@gmail.com">邮箱</a> <span>xuyim0147@gmail.com</span></li>
+      <li><a href="https://github.com/AnnoyingC">GitHub</a> <span>@AnnoyingC</span></li>
+      <li><a href="https://scholar.google.com/citations?user=mFGvyAQAAAAJ&amp;hl=zh-CN">Google 学术</a> <span>Yiming Xu</span></li>
+      <li><a href="?plain=1#leave-message">给我留言</a> <span>桌上的电话</span></li>
+    </ul>
+  </section>
+
+  <section id="credits">
+    <h2>Credits</h2>
+    <p class="intro" data-i18n-html="credits.intro1">The models in the desk room come from Sketchfab and Poly Haven and are used under their own licences; each entry lists the author, the original, the licence and how it was changed. The walls, desk and the remaining small objects are built with Blender scripts, and the wall almanac uses <a href="https://polyhaven.com/a/wood_table_001">Wood Table 001</a> from Poly Haven (CC0) with the <a href="assets/activity/octicons-license.txt">GitHub Octicon</a> (MIT). The rainy night outside the window is the real neighbourhood around Tokyo Tower: buildings and terrain from MLIT's PLATEAU 3D city model, streets, shops and trees from OpenStreetMap, distant facades cut from CC0 night photos; Tokyo Tower itself, the street furniture and the shop fronts are modelled by script. The 3D runs on <a href="https://threejs.org/">three.js</a> (MIT). Fonts: Cinzel, EB Garamond, Playfair Display, UnifrakturMaguntia and Caveat (SIL Open Font License).</p>
+    <p class="intro" data-l10n="credits-own">The photos on the cork board are my own. The prints on the wall are two covers of <i>Nature</i> (15 February 2001 and 28 May 2015) and figures from four <i>Nature</i> papers: Jumper et al. 2021, <a href="https://doi.org/10.1038/s41586-021-03819-2">AlphaFold</a> (CC BY 4.0); Anzalone et al. 2019, prime editing; Anders et al. 2014, Cas9 recognising its PAM; and Cully et al. 2015, robots that adapt like animals. The covers and the other figures remain © Springer Nature and their authors and are shown here for personal, non-commercial use.</p>
+    <p class="intro" data-l10n="credits-own" lang="zh-CN">软木板上是我自己的照片。墙上挂的是两期 <i>Nature</i> 封面（2001 年 2 月 15 日、2015 年 5 月 28 日）和四篇 <i>Nature</i> 论文的插图：Jumper 等 2021，<a href="https://doi.org/10.1038/s41586-021-03819-2">AlphaFold</a>（CC BY 4.0）；Anzalone 等 2019，先导编辑；Anders 等 2014，Cas9 识别 PAM；Cully 等 2015，像动物一样适应的机器人。封面和其余插图的版权归 Springer Nature 和作者所有，这里只作个人、非商业的展示。</p>
+    <ul class="credit-list">
+      <li><a href="https://sketchfab.com/3d-models/persian-rug-fe13eecfc9b8405dab1fe76c5dd28a4c">Persian Rug</a> <span class="by">Nicholas Record · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/window-7c34cb1c99544017a03119b566718399">Window</a> <span class="by">JeanLescano · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/snake-plant-scan-lowpoly-6f136e24e4184f758aeb8ef376099e2a">Snake plant scan LOWPOLY</a> <span class="by">sixonetwo · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/old-pc-5aa0b296714b4347ac796c0774653cf4">Old PC</a> <span class="by">LiliumLetifer · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/sony-walkman-6fcd4ae9f82844219ec465b49d4b69e0">Sony Walkman</a> <span class="by">julius.j.bib · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/cassette-tape-fita-cassete-48ba5a6d926b490c99ff5cd6b6a02530">Cassette tape (Fita cassete)</a> <span class="by">Anderson Ferreira · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/vhs-15ff40eeb9a14a67abf76e2791527a19">VHS</a> <span class="by">Ilgis (Dolgov) Fatykhov · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/coffee-mug-school-project-5f5ccee1514c440887c072fae8e0d699">Coffee Mug (School Project)</a> <span class="by">Ole Gunnar Isager · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/wooden-perpetual-desk-calendar-8950bc735feb4e7e9a1260de2621ccd0">Wooden Perpetual Desk Calendar</a> <span class="by">3DLover89 · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/western-electric-500-vintage-rotary-telephone-4425a0d9629c420788cf6b0d072f4564">Western Electric 500 Vintage Rotary Telephone</a> <span class="by">Skyice · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/answering-machine-de06095a3b4d46f09b218cdb51b51a0f">Answering machine</a> <span class="by">aefj1032 · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/retro-crt-tv-6bc462b233ce4c78904dfcadf5123e29">Retro CRT TV</a> <span class="by">meipal · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/wooden-bookcase-e7ad8f190f1a4b15ad63572dd8dcf335">Wooden bookcase</a> <span class="by">stanislau.see · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/elegan-old-book-pack-4cc9ecf0531b463dada8262851ca87f8">Elegan old book pack</a> <span class="by">3D_for_everyone · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/retro-camera-ac8af9a9330346d2a1b1436476bd9010">Retro Camera</a> <span class="by">Tom Seddon · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/cassette-tapes-820777808625494581401700ccc3e7f7">Cassette tapes</a> <span class="by">FEDDYFAZBARE · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/monstera-deliciosa-potted-mid-century-plant-1ab9bf841df04c07b1819be596327629">Monstera Deliciosa Potted Mid-Century plant</a> <span class="by">Giora · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/easel-easel-with-painting-449501e5ac704151b2f913649617dc7c">Easel | Мольберт | Easel with painting</a> <span class="by">Every_3D · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/yamaha-tt-300-record-player-3577a2a1a0c24218bd5d768beccf218e">Yamaha TT-300 Record Player</a> <span class="by">AleixoAlonso · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/free-pothos-potted-plant-money-plant-e9832f38484f4f85b3f9081b51fa3799">[FREE] Pothos Potted Plant - Money Plant</a> <span class="by">AllQuad · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://sketchfab.com/3d-models/cork-board-9534ee2ad4344ea6b02b95b61bd4a913">Cork Board</a> <span class="by">rickmaolly · Sketchfab</span> <a class="lic" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <span class="by">OpenStreetMap contributors</span> <a class="lic" href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
+        <p>Map data © OpenStreetMap contributors. Used to place the buildings outside the window (beyond Minato City), the roads, street lights, trees, cafés and izakaya, and rendered into the night view.</p></li>
+      <li><a href="https://www.geospatial.jp/ckan/dataset/plateau-13103-minato-ku-2023">3D City Model (Project PLATEAU), Minato City, FY2023</a> <span class="by">Ministry of Land, Infrastructure, Transport and Tourism (MLIT), Japan · Project PLATEAU</span> <a class="lic" href="https://www.mlit.go.jp/plateau/site-policy/">Gov. of Japan Standard Terms of Use 2.0</a>
+        <p>Source: MLIT 3D City Model (Project PLATEAU), Minato City (FY2023). Modified: buildings (LOD2 roof shapes, heights, uses, storeys) and terrain converted, relit as a rainy night and rendered into the view outside the window.</p></li>
+      <li><a href="https://polyhaven.com/a/potted_plant_04">Potted Plant 04</a> <span class="by">James Ray Cock · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://www.innerscene.com/tools/library/3d-parts/curtain-pair-open-original-interior-furnishing-8c8dbd3d">Curtain pair open - Original Interior Furnishing</a> <span class="by">Innerscene · Innerscene 3D Parts Library</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Right panel fitted to the existing brass rod, gathered at the tieback and retextured with grey-olive linen.</p></li>
+      <li><a href="https://polyhaven.com/a/desk_lamp_arm_01">Desk Lamp Arm 01</a> <span class="by">Kuutti Siitonen, Yann Kervran · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://polyhaven.com/a/fancy_picture_frame_02">Fancy Picture Frame 02</a> <span class="by">Rob Tuytel, Rico Cilliers · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://polyhaven.com/a/hanging_picture_frame_02">Hanging Picture Frame 02</a> <span class="by">James Ray Cock · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://polyhaven.com/a/hessian_380">Hessian 380</a> <span class="by">colormass, Rico Cilliers · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://polyhaven.com/a/rough_linen">Rough Linen</a> <span class="by">colormass, Rico Cilliers · Poly Haven</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Modified for this room: rescaled, retextured and baked into the room lighting (details in credits.json).</p></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Roppongi_at_night_seen_from_Shibuya_Stream.jpg">Roppongi at night seen from Shibuya Stream</a> <span class="by">Syced · Wikimedia Commons</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Cut into facade swatches (blender/window_atlas.py) and used as window textures on distant buildings.</p></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:January_2024,_Azabudai_Hills_seen_from_Roppongi_Hills_4.jpg">January 2024, Azabudai Hills seen from Roppongi Hills 4</a> <span class="by">Syced · Wikimedia Commons</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Cut into facade swatches (blender/window_atlas.py) and used as window textures on distant buildings.</p></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:September_2024_Roppongi_at_night_from_Shibuya_Stream.jpg">September 2024 Roppongi at night from Shibuya Stream</a> <span class="by">Syced · Wikimedia Commons</span> <a class="lic" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+        <p>Cut into facade swatches (blender/window_atlas.py) and used as window textures on distant buildings.</p></li>
+      <li><a href="https://github.com/notofonts/noto-cjk">Noto Sans CJK</a> <span class="by">Google, Adobe · Google Fonts / Adobe</span> <a class="lic" href="https://openfontlicense.org/open-font-license-official-text/">SIL OFL 1.1</a>
+        <p>The copy bundled with Blender, used to letter the shop signs outside the window (blender/sign_atlas.py); the font itself is not redistributed.</p></li>
+    </ul>
+    <p class="intro" data-i18n-html="credits.intro3">For the optional Street lights view, SceneCV used aerial imagery and map data from the <a href="https://maps.gsi.go.jp/development/ichiran.html">Geospatial Information Authority of Japan</a> to place tree cover, trace distant roads and shape building footprints. The <a href="https://www.kensetsu.metro.tokyo.lg.jp/documents/d/kensetsu/080326kbetsumpshiba">Tokyo Metropolitan Government’s Shiba Park plan</a> guided the park layout. Brightness from <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">NASA’s 2016 VIIRS night lights</a>, accessed through GIBS, guided the distant glow. SceneCV estimated the building heights and designed the lighting.</p>
+    <p class="intro" data-i18n-html="credits.intro4">The full record is in <a href="assets/vendor/credits.json">credits.json</a>.</p>
+  </section>
+</main>
+
+<div id="boot" class="boot" role="status">
+  <div class="boot-still"></div>
+  <div class="boot-term">
+    <p class="boot-head"><span>SCENECV · LOADING THE ROOM</span><a href="?plain=1">text version</a></p>
+    <div class="boot-rows" aria-hidden="true">
+      <p data-row="model"><b>room.glb</b><span><i></i></span><em>…</em></p>
+      <p data-row="light"><b>lightmaps</b><span><i></i></span><em>…</em></p>
+      <p data-row="view"><b>city view</b><span><i></i></span><em>…</em></p>
+      <p data-row="total"><b>total</b><span><i></i></span><em>0%</em></p>
+    </div>
+    <p class="boot-log">&gt; <span>connecting</span><i aria-hidden="true"></i></p>
+  </div>
+</div>
+
+<div id="room" hidden>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="hint" class="hint" aria-hidden="true"></div>
+  <button id="back" class="back" type="button" hidden>← Back</button>
+  <aside id="panel" class="panel" hidden></aside>
+  <div id="help" class="help">
+    <div id="window-compare" class="window-compare" hidden>
+      <div role="group" aria-label="Window lighting" data-i18n-attr="aria-label:wc.group" hidden>
+        <button type="button" data-window="original" aria-pressed="true" data-i18n="wc.original">Original</button>
+        <button type="button" data-window="street" aria-pressed="false" data-i18n="wc.street">Street lights A</button>
+      </div>
+      <span role="status" data-i18n="wc.loading">Loading street lights…</span>
+    </div>
+    <span id="desk-help"><span class="if-mouse" data-i18n="help.click">Click things to explore</span><span class="if-touch" data-i18n="help.tap">Tap things to explore</span> · <a id="window-link" href="#window" data-i18n="help.window">Look out the window</a> · <a href="?plain=1" data-i18n="help.text">Text version</a></span>
+    <span id="window-help" hidden data-i18n="help.drag">Drag to look around</span>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

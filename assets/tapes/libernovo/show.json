@@ -1,0 +1,136 @@
+{
+  "note": "清闲（Libernovo）那盘：先用动画讲场景和做法，再接三段真机实拍的动作集锦（从 3 段原视频里挑出动作、拼接、裁剪、压缩，全部快放），最后讲失败归因的数据闭环和结果。动画里的工具名、失败原因是示意；数字来自简历。",
+  "chapters": [
+    {
+      "type": "title",
+      "dur": 4,
+      "kicker": {
+        "zh": "实习 · 第 2 盘",
+        "en": "INTERNSHIP · TAPE 2"
+      },
+      "line": {
+        "zh": "大模型实习生 · 具身智能体",
+        "en": "LLM Intern · Embodied agents"
+      },
+      "sub": {
+        "zh": "2026 年 10 到 11 月，我在清闲智能（Libernovo）做大模型实习：让一个小模型听懂一句话，去指挥真实的设备。",
+        "en": "October to November 2026: LLM intern at Libernovo, getting a small model to understand one sentence and direct real devices."
+      },
+      "cover": "cover.jpg"
+    },
+    {
+      "type": "anim",
+      "anim": "embodied-scene",
+      "dur": 6.4,
+      "tag": true,
+      "sub": {
+        "zh": "两条机械臂、一张智能桌、一把智能椅，都由一个小模型指挥。模型小、上下文短，工具一多就容易调错。",
+        "en": "Two robotic arms, a smart desk and a smart chair, all directed by one small model. Small model, short context, many tools: calls go wrong easily."
+      },
+      "rate": 1.25
+    },
+    {
+      "type": "anim",
+      "anim": "agent-pipeline",
+      "dur": 7.2,
+      "tag": true,
+      "sub": {
+        "zh": "我设计了 Agent–Tools 执行流水线：先确认哪些设备在线，再拆解任务、排好工具调用、交给真机执行，按执行反馈再改。",
+        "en": "I designed the Agent–Tools pipeline: check which devices are online, split the task, order the tool calls, run them on real devices, then adjust from the feedback."
+      },
+      "rate": 1.25
+    },
+    {
+      "type": "video",
+      "src": "arms-close.mp4",
+      "dur": 8.6,
+      "fit": "contain",
+      "speed": 3.5,
+      "label": {
+        "zh": "真机实拍 · 双机械臂",
+        "en": "Real footage · robotic arms"
+      },
+      "sub": {
+        "zh": "下面是真机实拍：两条机械臂各托着一块屏，推近、转正、抬高。",
+        "en": "Real footage from here on: each robotic arm holds a screen, pushing it in, turning it square, raising it."
+      }
+    },
+    {
+      "type": "video",
+      "src": "chair.mp4",
+      "dur": 10.2,
+      "speed": "2.5–4",
+      "label": {
+        "zh": "真机实拍 · 智能椅",
+        "en": "Real footage · smart chair"
+      },
+      "sub": {
+        "zh": "智能椅：靠背放倒，再升回来，头枕也跟着出来。",
+        "en": "The smart chair reclines, then sits back up with its headrest."
+      }
+    },
+    {
+      "type": "video",
+      "src": "arms-desk.mp4",
+      "dur": 15.4,
+      "speed": "3–3.5",
+      "label": {
+        "zh": "真机实拍 · 桌上的机械臂",
+        "en": "Real footage · arms on the desk"
+      },
+      "sub": {
+        "zh": "桌上的机械臂把屏幕斜过来、转成竖屏，再转回横屏。",
+        "en": "On the desk, an arm tilts its screen, turns it to portrait, then back to landscape."
+      }
+    },
+    {
+      "type": "anim",
+      "anim": "failure-loop",
+      "dur": 6.4,
+      "tag": true,
+      "sub": {
+        "zh": "每次真机执行都记下轨迹；失败的做归因，轨迹和归因一起变成训练样本，一共 6,804 条。",
+        "en": "Every real run is logged. Failed ones get a cause analysis, and the trace plus the analysis becomes a training example: 6,804 in all."
+      },
+      "rate": 1.25
+    },
+    {
+      "type": "number",
+      "dur": 5,
+      "items": [
+        {
+          "value": "78.4%",
+          "from": "18.6%",
+          "label": {
+            "zh": "任务执行正确率（原来 18.6%）",
+            "en": "task accuracy (up from 18.6%)"
+          }
+        },
+        {
+          "value": "+59.8",
+          "label": {
+            "zh": "个百分点",
+            "en": "percentage points"
+          }
+        }
+      ],
+      "sub": {
+        "zh": "用 SFT、DPO 和 RL 训练小模型，任务执行正确率从 18.6% 提到 78.4%。",
+        "en": "Training the small model with SFT, DPO and RL took task accuracy from 18.6% to 78.4%."
+      }
+    },
+    {
+      "type": "end",
+      "dur": 3.5,
+      "line": {
+        "zh": "具身智能体 · 真机数据闭环",
+        "en": "Embodied agents · real-device data loop"
+      },
+      "sub": {
+        "zh": "（动画是示意；视频是真机实拍，挑出动作拼起来，裁剪、压缩并快放过。）",
+        "en": "(Animations are illustrations; the videos are real footage, cut together, cropped, compressed and sped up.)"
+      },
+      "cover": "cover.jpg"
+    }
+  ]
+}

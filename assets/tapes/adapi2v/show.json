@@ -1,0 +1,199 @@
+{
+  "note": "AdapI2V 那盘：先放单次生成的失败例子，再用动画讲规划、生成–验证–修复，然后三个左右对比（论文定性图里的牛仔、蜜蜂、烤炉），最后是数字。视频和输入图来自论文的实验资源，只在本地和个人网站上（见 .gitignore）；scene-cv 模板里没有它们，这几章自动跳过。数字来自论文摘要。",
+  "chapters": [
+    {
+      "type": "title",
+      "dur": 4,
+      "kicker": {
+        "zh": "研究 · 第 4 盘",
+        "en": "RESEARCH · TAPE 4"
+      },
+      "line": {
+        "zh": "图生视频的自适应多智能体迭代优化",
+        "en": "Adaptive multi-agent refinement for image-to-video"
+      },
+      "sub": {
+        "zh": "2026 年夏天，港中深夏令营的课题：给一张图和一句多动作的指令，怎么让生成的视频把动作按顺序做完。",
+        "en": "Summer 2026, CUHK-Shenzhen summer camp: given one image and an instruction with several actions, how do you get a video that does them all, in order?"
+      },
+      "cover": "cowboy-input.jpg"
+    },
+    {
+      "type": "anim",
+      "anim": "i2v-problem",
+      "dur": 6.4,
+      "hold": true,
+      "media": [
+        "cowboy-bon5.mp4"
+      ],
+      "sub": {
+        "zh": "直接生成、五个里挑一个（BoN5）：牛仔一直在瞄准，后面的擦脸、压帽檐都没有出现。",
+        "en": "Generate and keep the best of five (BoN5): the cowboy keeps aiming; the wipe and the hat tip never happen."
+      }
+    },
+    {
+      "type": "anim",
+      "anim": "i2v-plan",
+      "dur": 6.2,
+      "rate": 1.1,
+      "tag": true,
+      "media": [
+        "cowboy-input.jpg"
+      ],
+      "sub": {
+        "zh": "AdapI2V 先让规划智能体把指令拆成动作事件图，自己决定分几段，每段只管一个动作。",
+        "en": "AdapI2V starts with a planning agent: it turns the instruction into an action-event graph and decides how many segments to make, one action each."
+      }
+    },
+    {
+      "type": "anim",
+      "anim": "i2v-loop",
+      "dur": 7.6,
+      "rate": 1.15,
+      "tag": true,
+      "sub": {
+        "zh": "每段生成完先过 28 道是非题；不过关就改写这一段的提示词重来，下一段接着上一段的最后一帧。全程最多生成 5 次。",
+        "en": "Each segment faces 28 yes/no checks; a failed one gets a rewritten prompt and another try, and the next starts from the last frame. At most 5 generations in all."
+      }
+    },
+    {
+      "type": "compare",
+      "dur": 6.8,
+      "reveal": 5,
+      "kicker": {
+        "zh": "多步动作",
+        "en": "MULTI-STEP ACTION"
+      },
+      "prompt": {
+        "zh": "开枪，擦一擦脸，再压一下帽檐。",
+        "en": "Fire, wipe the cheek, then tip the hat."
+      },
+      "left": {
+        "src": "cowboy-bon5.mp4",
+        "label": "BoN5",
+        "verdict": {
+          "zh": "看不到后面的手部动作",
+          "en": "No follow-up hand gestures"
+        }
+      },
+      "right": {
+        "src": "cowboy-ours.mp4",
+        "label": "AdapI2V",
+        "ok": true,
+        "verdict": {
+          "zh": "先拿布擦脸，再把手抬到帽檐",
+          "en": "Cloth to face, then hand to hat brim"
+        }
+      },
+      "sub": {
+        "zh": "同一张图、同一句指令：左边是 BoN5，右边是 AdapI2V。",
+        "en": "Same image, same instruction: BoN5 on the left, AdapI2V on the right."
+      }
+    },
+    {
+      "type": "compare",
+      "dur": 6.4,
+      "reveal": 4.4,
+      "kicker": {
+        "zh": "动作顺序",
+        "en": "ACTION ORDER"
+      },
+      "prompt": {
+        "zh": "一只蜜蜂落在花上，然后飞走。",
+        "en": "A bee lands on a flower, then flies away."
+      },
+      "left": {
+        "src": "bee-bon5.mp4",
+        "label": "BoN5",
+        "verdict": {
+          "zh": "蜜蜂一直停在花上",
+          "en": "The bee stays on the flower"
+        }
+      },
+      "right": {
+        "src": "bee-ours.mp4",
+        "label": "AdapI2V",
+        "ok": true,
+        "verdict": {
+          "zh": "先落下，然后飞走",
+          "en": "Lands, then flies away"
+        }
+      },
+      "sub": {
+        "zh": "先落下、再飞走：第二个动作也得出现。",
+        "en": "Land first, then fly off: the second action has to show up too."
+      }
+    },
+    {
+      "type": "compare",
+      "dur": 6.8,
+      "reveal": 5.3,
+      "kicker": {
+        "zh": "把动作做完",
+        "en": "FINISHING THE JOB"
+      },
+      "prompt": {
+        "zh": "打开烤炉，转一下披萨，再盖上盖子。",
+        "en": "Open the grill, rotate the pizza, then close the lid."
+      },
+      "left": {
+        "src": "grill-bon5.mp4",
+        "label": "BoN5",
+        "verdict": {
+          "zh": "最后盖子还开着",
+          "en": "The lid is still open at the end"
+        }
+      },
+      "right": {
+        "src": "grill-ours.mp4",
+        "label": "AdapI2V",
+        "ok": true,
+        "verdict": {
+          "zh": "最后盖子盖上了",
+          "en": "The lid is closed at the end"
+        }
+      },
+      "sub": {
+        "zh": "三个动作要做完整：最后一步是把盖子盖上。",
+        "en": "All three actions, through to the end: the last step is closing the lid."
+      }
+    },
+    {
+      "type": "number",
+      "dur": 5,
+      "items": [
+        {
+          "value": "+15.45",
+          "label": {
+            "zh": "Global28QA 分，比 VPO + BoN5 高（TIP300）",
+            "en": "Global28QA points over VPO + BoN5 (TIP300)"
+          }
+        },
+        {
+          "value": "−49.7%",
+          "label": {
+            "zh": "生成的帧数，比五选一采样少（TIP300）",
+            "en": "generated frames vs. five-candidate sampling (TIP300)"
+          }
+        }
+      ],
+      "sub": {
+        "zh": "两个评测集共 650 例：评分比最强的完整基线 VPO + BoN5 高 15.45 和 5.22 分，生成的帧数还少了一半左右。",
+        "en": "Across 650 cases in two test sets: 15.45 and 5.22 points above the strongest full baseline, VPO + BoN5, with about half the frames generated."
+      }
+    },
+    {
+      "type": "end",
+      "dur": 3.5,
+      "line": {
+        "zh": "自适应多智能体 · 图生视频",
+        "en": "Adaptive multi-agent · image-to-video"
+      },
+      "sub": {
+        "zh": "（对比视频是论文评测集里的生成结果，压缩过；中间两章是示意动画。）",
+        "en": "(The comparisons are generated results from the paper's test sets, compressed; the two middle chapters are illustrations.)"
+      },
+      "cover": "cowboy-input.jpg"
+    }
+  ]
+}

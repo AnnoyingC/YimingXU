@@ -1,0 +1,26 @@
+{
+ "poster": {
+  "file": "nature-2001-02-15.webp",
+  "title": "Nature · 15 February 2001 · The human genome"
+ },
+ "poster_2": {
+  "file": "nature-2015-05-28.webp",
+  "title": "Nature · 28 May 2015 · Back on its feet"
+ },
+ "poster_3": {
+  "file": "alphafold-fig1.webp",
+  "title": "Jumper et al., Nature 2021 · AlphaFold · Fig. 1"
+ },
+ "poster_4": {
+  "file": "prime-editing-fig1.webp",
+  "title": "Anzalone et al., Nature 2019 · Prime editing · Fig. 1"
+ },
+ "poster_5": {
+  "file": "cas9-pam-fig1.webp",
+  "title": "Anders et al., Nature 2014 · Cas9 recognising its PAM · Fig. 1"
+ },
+ "poster_6": {
+  "file": "robot-adapt-fig1.webp",
+  "title": "Cully et al., Nature 2015 · Robots that can adapt like animals · Fig. 1"
+ }
+}

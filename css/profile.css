@@ -1,0 +1,74 @@
+/* The printed profile and the desk share the same content and section anchors. */
+html:not(.is-room) {
+  --bg: #f8f5ee;
+  --fg: #222d2a;
+  --muted: #555f59;
+  --accent: #245d51;
+  --line: #cfcfc2;
+}
+html:not(.is-room) #content {
+  max-width: 1120px;
+  padding: clamp(32px, 5vw, 80px) clamp(20px, 5vw, 64px) 88px;
+}
+.is-plain .topbar {
+  padding-inline: max(20px, calc((100vw - 992px) / 2));
+  padding-block: 10px;
+}
+html:not(.is-room) .hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 5vw, 76px);
+  padding: 12px 0 clamp(32px, 5vw, 70px);
+}
+.hero h1 {
+  margin: 0 0 20px;
+  color: var(--fg);
+  font: 500 clamp(52px, 7vw, 88px)/1.06 "Playfair Display", Georgia, serif;
+  letter-spacing: -.047em;
+}
+.hero .tagline { max-width: 49ch; font-size: clamp(16px, 1.7vw, 20px); line-height: 1.6; }
+.profile-links { display: flex; gap: 22px; align-items: center; margin-top: 24px; }
+.profile-links a, .room-preview span { font-size: 15px; font-weight: 650; }
+.profile-links a { text-underline-offset: 4px; }
+.profile-intro .lang-line { margin: 16px 0 0; }
+.room-preview { display: block; color: var(--fg); text-decoration: none; }
+.room-preview img { display: block; width: 100%; height: auto; aspect-ratio: 1.72; object-fit: cover; }
+.room-preview span { display: block; border-bottom: 1px solid var(--line); padding: 9px 0; }
+.room-preview:hover span { color: var(--accent); }
+html:not(.is-room) #content > section {
+  display: grid;
+  grid-template-columns: minmax(105px, 19%) minmax(0, 1fr);
+  gap: 0 clamp(22px, 4vw, 58px);
+  margin: 0;
+  padding: clamp(26px, 3.7vw, 48px) 0;
+  border-top: 1px solid var(--line);
+}
+html:not(.is-room) #content > section > * { grid-column: 2; min-width: 0; }
+html:not(.is-room) #content > section > h2 {
+  grid-column: 1; grid-row: 1;
+  font: 600 clamp(22px, 2.8vw, 34px)/1.25 "EB Garamond", var(--serif);
+  color: var(--accent); letter-spacing: -.018em;
+}
+html:not(.is-room) #about > p { display: none; }
+html:not(.is-room) #about .background-details { margin-top: 16px; }
+html:not(.is-room) #about .background-details article { margin-top: 20px; }
+html:not(.is-room) #about .pc-menu article { margin: 0; }
+html:not(.is-room) #about [data-cmd="WHOAMI"] h3 { display: none; }
+html:not(.is-room) #work li:first-child { border-top: 0; padding-top: 0; }
+html:not(.is-room) #work li > a { color: var(--fg); font: 600 25px/1.2 "EB Garamond", var(--serif); }
+html:not(.is-room) #work li p { line-height: 1.65; }
+html:not(.is-room) .profile-disclosure summary { cursor: pointer; padding-block: 6px; color: var(--accent); font-weight: 600; }
+.profile-disclosure[open] > summary { margin-bottom: 18px; }
+html:not(.is-room) #online .links { overflow-wrap: anywhere; }
+html:not(.is-room) #leave-message { scroll-margin-top: 100px; }
+.paper-front { height: 100%; padding: 85px 65px; background: #fff; color: #153a45; font: 32px/1.32 Georgia, serif; }
+.paper-front h3 { margin: 62px 0 20px; font: bold 88px/1 Georgia, serif; }
+.paper-front .authors { font-size: 23px; color: #495a5a; }
+.paper-front img { margin-top: 30px; width: 100%; }
+@media (max-width: 720px) {
+  html:not(.is-room) .hero { grid-template-columns: 1fr; }
+  html:not(.is-room) #content > section { display: block; }
+  html:not(.is-room) #content > section > h2 { margin-bottom: 16px; }
+  .is-plain .topbar { padding-inline: 16px; }
+}

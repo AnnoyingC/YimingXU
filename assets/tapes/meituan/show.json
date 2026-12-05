@@ -1,0 +1,107 @@
+{
+  "note": "美团那盘带子：实习期间什么画面都没留下，所以整盘是示意动画（js/tapes/anims.js）。界面、问题、表单里的数据都是编的；数字来自简历。封面右上角是美团的 logo（维基共享资源 Meituan English Logo.png 的图标部分，公有领域，商标归美团）。",
+  "chapters": [
+    {
+      "type": "title",
+      "dur": 4,
+      "kicker": {
+        "zh": "实习 · 第 1 盘",
+        "en": "INTERNSHIP · TAPE 1"
+      },
+      "line": {
+        "zh": "财税技术研发实习生",
+        "en": "Tax & Finance R&D Intern"
+      },
+      "sub": {
+        "zh": "2026 年 1 到 3 月，我在美团做财税技术研发实习。下面是示意动画，不是真实系统的画面。",
+        "en": "January to March 2026: tax and finance R&D intern at Meituan. What follows is an illustration, not footage of the real system."
+      },
+      "cover": {
+        "logo": "logo.png"
+      }
+    },
+    {
+      "type": "anim",
+      "anim": "rag-docs",
+      "dur": 6.7,
+      "tag": true,
+      "sub": {
+        "zh": "一万多份税务和法规文档，整理、清洗之后放进知识库。",
+        "en": "Over ten thousand tax and regulatory documents, cleaned up and loaded into a knowledge base."
+      },
+      "rate": 1.2
+    },
+    {
+      "type": "anim",
+      "anim": "rag-embed",
+      "dur": 6.7,
+      "tag": true,
+      "sub": {
+        "zh": "每份文档切成小块，每一块变成一个向量：意思相近的块，在空间里挨得近。",
+        "en": "Each document is cut into chunks, and each chunk becomes a vector. Chunks that mean similar things sit close together."
+      },
+      "rate": 1.2
+    },
+    {
+      "type": "anim",
+      "anim": "rag-retrieve",
+      "dur": 8.3,
+      "tag": true,
+      "sub": {
+        "zh": "有人提问时，先找出最相关的几块，再让模型照着这几块回答，并标出出处。",
+        "en": "When a question comes in, the closest chunks are retrieved first, and the model answers from them, citing its sources."
+      },
+      "rate": 1.2
+    },
+    {
+      "type": "number",
+      "dur": 4.5,
+      "items": [
+        {
+          "value": "85%+",
+          "label": {
+            "zh": "检索准确率",
+            "en": "retrieval accuracy"
+          }
+        },
+        {
+          "value": "10,000+",
+          "label": {
+            "zh": "份税务和法规文档",
+            "en": "tax and regulatory documents"
+          }
+        }
+      ],
+      "sub": {
+        "zh": "我用 LangChain、向量检索和文档分块搭了这个税务领域的 RAG 智能体，检索准确率在 85% 以上。",
+        "en": "I built this tax-domain RAG agent with LangChain, vector retrieval and document chunking; retrieval accuracy passed 85%."
+      }
+    },
+    {
+      "type": "anim",
+      "anim": "sop-form",
+      "dur": 8.3,
+      "tag": true,
+      "sub": {
+        "zh": "我还参与了 SOP 自动化：用 MCP 和 Skills，把登录、认页面、填表串成一条工具调用链。",
+        "en": "I also worked on SOP automation: MCP and Skills chaining tool calls to sign in, read the page and fill in forms."
+      },
+      "rate": 1.2
+    },
+    {
+      "type": "end",
+      "dur": 3.5,
+      "line": {
+        "zh": "RAG 智能体 · SOP 自动化",
+        "en": "RAG agent · SOP automation"
+      },
+      "sub": {
+        "zh": "（示意动画：界面和数据都是虚构的。）",
+        "en": "(Illustration: the interface and data shown are made up.)"
+      },
+      "cover": {
+        "logo": "logo.png"
+      }
+    }
+  ]
+}

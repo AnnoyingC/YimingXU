@@ -1,0 +1,212 @@
+{
+  "note": "GS-UVCE 那盘（ICRA 2026 已录用，论文公开）：先讲水对画面的影响和先增强再重建的问题，再讲方法，然后是论文里的前后对比和消融，最后是数字。图都取自论文 PDF（Fig. 1、5、6）；水变浑和方法两章是示意动画。数字来自论文 Table I / III 和简历。",
+  "chapters": [
+    {
+      "type": "title",
+      "dur": 5,
+      "kicker": {
+        "zh": "研究 · 第 3 盘",
+        "en": "RESEARCH · TAPE 3"
+      },
+      "line": {
+        "zh": "水下视觉增强与三维重建 · ICRA 2026",
+        "en": "Underwater enhancement & 3D reconstruction · ICRA 2026"
+      },
+      "sub": {
+        "zh": "ICRA 2026 录用的论文，我参与了方法设计和消融实验：让水下画面看得清，还能拼成三维场景。",
+        "en": "An IEEE ICRA 2026 paper; I worked on the method design and the ablations. The goal: underwater footage you can see clearly and rebuild in 3D."
+      },
+      "cover": "d3-full.jpg"
+    },
+    {
+      "type": "anim",
+      "anim": "uw-degrade",
+      "dur": 6.2,
+      "rate": 1.15,
+      "tag": true,
+      "media": [
+        "d3-full.jpg"
+      ],
+      "sub": {
+        "zh": "水会吃掉红光、蒙上一层雾，离得越远越暗：机器人在水下拍到的画面，颜色和细节都不对。",
+        "en": "Water eats red light, adds a haze and dims whatever is far away: what a robot films underwater comes out wrong."
+      }
+    },
+    {
+      "type": "anim",
+      "anim": "uw-consistency",
+      "dur": 6,
+      "rate": 1.05,
+      "media": [
+        "consist-ssuie-v1.jpg",
+        "consist-ssuie-v2.jpg",
+        "consist-ours-v1.jpg",
+        "consist-ours-v2.jpg"
+      ],
+      "sub": {
+        "zh": "常见做法是先用现成模型一张张增强、再重建；可同一块石头，换个视角颜色就变了。",
+        "en": "The usual route enhances each photo with a pretrained model, then reconstructs; but the same rock changes color from one view to the next."
+      }
+    },
+    {
+      "type": "anim",
+      "anim": "uw-method",
+      "dur": 7,
+      "rate": 1.15,
+      "tag": true,
+      "media": [
+        "ruie-input.jpg",
+        "ruie-ours.jpg"
+      ],
+      "sub": {
+        "zh": "GS-UVCE 把增强和重建放在一起做：Medium-MLP 表示水，Light-MLP 按视角修正光照，再加深度约束，不需要水下的真值图。",
+        "en": "GS-UVCE does both at once: a Medium-MLP for the water, a Light-MLP that corrects light per view, plus a depth constraint. No underwater ground truth needed."
+      }
+    },
+    {
+      "type": "wipe",
+      "dur": 5.5,
+      "before": "d2-input.jpg",
+      "after": "d2-ours.jpg",
+      "labels": [
+        {
+          "zh": "输入",
+          "en": "Input"
+        },
+        "GS-UVCE"
+      ],
+      "sub": {
+        "zh": "低光场景：几乎全黑的画面，找回了海底的细节。",
+        "en": "Low light: a near-black frame gets its seabed back."
+      }
+    },
+    {
+      "type": "wipe",
+      "dur": 5.5,
+      "before": "ruie-input.jpg",
+      "after": "ruie-ours.jpg",
+      "labels": [
+        {
+          "zh": "输入",
+          "en": "Input"
+        },
+        "GS-UVCE"
+      ],
+      "sub": {
+        "zh": "偏绿的画面：去掉水的颜色，海胆和石头的本色回来了。",
+        "en": "A green cast: with the water's color taken out, the urchin and the rocks look like themselves again."
+      }
+    },
+    {
+      "type": "compare",
+      "dur": 6,
+      "reveal": 3.2,
+      "kicker": {
+        "zh": "对比 · 低光场景",
+        "en": "COMPARISON · LOW LIGHT"
+      },
+      "prompt": {
+        "zh": "先增强再重建，还是一起做？",
+        "en": "Enhance first, or do it all together?"
+      },
+      "left": {
+        "src": "d4-ssuie.jpg",
+        "label": "SS-UIE + WaterSplatting",
+        "verdict": {
+          "zh": "颜色失真",
+          "en": "Colors distorted"
+        }
+      },
+      "right": {
+        "src": "d4-ours.jpg",
+        "label": "GS-UVCE",
+        "ok": true,
+        "verdict": {
+          "zh": "颜色还原得更好",
+          "en": "Better color restoration"
+        }
+      },
+      "sub": {
+        "zh": "同一个低光场景：先增强再重建，颜色失真；GS-UVCE 还原得更好。",
+        "en": "The same low-light scene: enhancing first distorts the colors; GS-UVCE restores them better."
+      }
+    },
+    {
+      "type": "compare",
+      "dur": 6,
+      "reveal": 3,
+      "kicker": {
+        "zh": "消融实验 · 9 组之一",
+        "en": "ABLATION · ONE OF NINE"
+      },
+      "prompt": {
+        "zh": "去掉 Light-MLP 会怎样？",
+        "en": "What if we drop the Light-MLP?"
+      },
+      "left": {
+        "src": "d3-wo-lmlp.jpg",
+        "label": {
+          "zh": "去掉 Light-MLP",
+          "en": "w/o Light-MLP"
+        },
+        "verdict": {
+          "zh": "低光场景还是一片暗",
+          "en": "The low-light scene stays dark"
+        }
+      },
+      "right": {
+        "src": "d3-full.jpg",
+        "label": {
+          "zh": "完整模型",
+          "en": "Full model"
+        },
+        "ok": true,
+        "verdict": {
+          "zh": "珊瑚的颜色出来了",
+          "en": "The coral's color comes through"
+        }
+      },
+      "sub": {
+        "zh": "我设计并分析了 9 组消融实验，这是其中一组：去掉 Light-MLP，PSNR 从 30.6 掉到 9.0。",
+        "en": "One of the 9 ablations I designed and analyzed: without the Light-MLP, PSNR drops from 30.6 to 9.0."
+      }
+    },
+    {
+      "type": "number",
+      "dur": 5,
+      "items": [
+        {
+          "value": "+9.6–12.9 dB",
+          "label": {
+            "zh": "PSNR，比 3DGS 高（SeaThru-NeRF 四个场景）",
+            "en": "PSNR over 3DGS (four SeaThru-NeRF scenes)"
+          }
+        },
+        {
+          "value": "190.3",
+          "label": {
+            "zh": "帧每秒，实时渲染",
+            "en": "frames per second, real-time rendering"
+          }
+        }
+      ],
+      "sub": {
+        "zh": "SeaThru-NeRF 四个场景上，PSNR 比 3DGS 高 9.6–12.9 dB，渲染速度 190 帧每秒。",
+        "en": "On four SeaThru-NeRF scenes: 9.6–12.9 dB higher PSNR than 3DGS, rendering at 190 frames per second."
+      }
+    },
+    {
+      "type": "end",
+      "dur": 3.5,
+      "line": {
+        "zh": "水下视觉增强 · 三维重建",
+        "en": "Underwater enhancement · 3D reconstruction"
+      },
+      "sub": {
+        "zh": "（图都来自论文；水变浑和方法那两章是示意动画。代码在 github.com/CharlyX-Lee/GS-UVCE。）",
+        "en": "(All images are from the paper; the water and method chapters are illustrations. Code: github.com/CharlyX-Lee/GS-UVCE.)"
+      },
+      "cover": "d3-full.jpg"
+    }
+  ]
+}
